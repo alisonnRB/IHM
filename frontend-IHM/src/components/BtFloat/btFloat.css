@@ -1,0 +1,126 @@
+/* Botão flutuante de criação: canto inferior direito, acima da barra no celular */
+.fab {
+    position: fixed;
+    right: 28px;
+    bottom: 28px;
+    z-index: 150;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 14px;
+}
+
+.fab .main {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    color: #FFFFFF;
+    background-color: var(--brand-600, #0B6E7D);
+    background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.18), transparent 60%);
+    box-shadow: 0 8px 22px rgba(11, 110, 125, 0.38);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.fab .main svg {
+    width: 28px;
+    height: 28px;
+    transition: transform .25s ease;
+}
+
+.fab .main:hover {
+    box-shadow: 0 10px 28px rgba(11, 110, 125, 0.45);
+}
+
+.fab.show .main svg {
+    transform: rotate(45deg);
+}
+
+.fab .fabMenu {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    pointer-events: none;
+}
+
+.fab.show .fabMenu {
+    pointer-events: auto;
+}
+
+.fab .fabMenu li {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+    transition: opacity .18s ease, transform .18s ease;
+}
+
+.fab.show .fabMenu li {
+    opacity: 1;
+    transform: none;
+}
+
+.fab.show .fabMenu li:nth-child(2) {
+    transition-delay: .04s;
+}
+
+.fab .fabItem {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.fab .fabLabel {
+    padding: 7px 14px;
+    border-radius: 999px;
+    background-color: var(--surface, #fff);
+    color: var(--text, #10262B);
+    border: 1px solid var(--line, rgba(19, 80, 92, 0.12));
+    box-shadow: 0 4px 14px rgba(16, 38, 43, 0.12);
+    font-size: 0.88rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.fab .fabMini {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    margin-right: 7px;
+    border-radius: 50%;
+    background-color: var(--surface, #fff);
+    color: var(--brand-600, #0B6E7D);
+    border: 1px solid var(--line, rgba(19, 80, 92, 0.12));
+    box-shadow: 0 4px 14px rgba(16, 38, 43, 0.14);
+    transition: background-color .18s ease;
+}
+
+.fab .fabItem:hover .fabMini {
+    background-color: var(--brand-soft, rgba(11, 110, 125, 0.1));
+}
+
+.fab .fabMini svg {
+    width: 22px;
+    height: 22px;
+}
+
+/* Celular em pé: acima da barra de navegação inferior */
+@media (orientation: portrait) {
+    .fab {
+        right: 16px;
+        bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .fab .main {
+        width: 54px;
+        height: 54px;
+    }
+}

@@ -1,0 +1,23 @@
+{
+    "en": {
+        "seguir": "Follow",
+        "seguindo": "Following",
+        "seguidor": "follower",
+        "seguidores": "followers",
+        "voce": "You"
+    },
+    "pt": {
+        "seguir": "Seguir",
+        "seguindo": "Seguindo",
+        "seguidor": "seguidor",
+        "seguidores": "seguidores",
+        "voce": "Você"
+    },
+    "es": {
+        "seguir": "Seguir",
+        "seguindo": "Siguiendo",
+        "seguidor": "seguidor",
+        "seguidores": "seguidores",
+        "voce": "Tú"
+    }
+}

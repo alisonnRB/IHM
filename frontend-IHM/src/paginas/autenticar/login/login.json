@@ -1,0 +1,47 @@
+{
+    "pt": {
+        "tituloLogin": "Que bom te ver de novo",
+        "tituloCadastro": "Comece sua história",
+        "slogan": "Leia, escreva, interaja.",
+        "modo": "Entrar ou criar conta",
+        "abaLogin": "Entrar",
+        "abaCadastro": "Criar conta",
+        "fechar": "Fechar",
+        "entrar": "Entrar",
+        "cadastrar": "Criar minha conta",
+        "google": "Continuar com Google",
+        "infoLogin": "Você será levado à página segura de login do IHM.",
+        "infoCadastro": "Crie sua conta na página segura de cadastro do IHM.",
+        "erro": "Não foi possível conectar ao serviço de login."
+    },
+    "en": {
+        "tituloLogin": "Welcome back",
+        "tituloCadastro": "Start your story",
+        "slogan": "Read, write, connect.",
+        "modo": "Sign in or create account",
+        "abaLogin": "Sign in",
+        "abaCadastro": "Create account",
+        "fechar": "Close",
+        "entrar": "Sign in",
+        "cadastrar": "Create my account",
+        "google": "Continue with Google",
+        "infoLogin": "You will be taken to the secure IHM sign-in page.",
+        "infoCadastro": "Create your account on the secure IHM sign-up page.",
+        "erro": "Could not reach the sign-in service."
+    },
+    "es": {
+        "tituloLogin": "Qué bueno verte de nuevo",
+        "tituloCadastro": "Empieza tu historia",
+        "slogan": "Lee, escribe, interactúa.",
+        "modo": "Entrar o crear cuenta",
+        "abaLogin": "Entrar",
+        "abaCadastro": "Crear cuenta",
+        "fechar": "Cerrar",
+        "entrar": "Entrar",
+        "cadastrar": "Crear mi cuenta",
+        "google": "Continuar con Google",
+        "infoLogin": "Serás llevado a la página segura de inicio de sesión de IHM.",
+        "infoCadastro": "Crea tu cuenta en la página segura de registro de IHM.",
+        "erro": "No fue posible conectar con el servicio de inicio de sesión."
+    }
+}

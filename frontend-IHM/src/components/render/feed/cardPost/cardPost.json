@@ -1,0 +1,23 @@
+{
+    "en": {
+        "dell": "Delete",
+        "confirmar": "Delete this post?",
+        "cancelar": "Cancel",
+        "curtir": "Like",
+        "comentarios": "Comments"
+    },
+    "pt": {
+        "dell": "Excluir",
+        "confirmar": "Excluir esta publicação?",
+        "cancelar": "Cancelar",
+        "curtir": "Curtir",
+        "comentarios": "Comentários"
+    },
+    "es": {
+        "dell": "Borrar",
+        "confirmar": "¿Borrar esta publicación?",
+        "cancelar": "Cancelar",
+        "curtir": "Me gusta",
+        "comentarios": "Comentarios"
+    }
+}

@@ -1,0 +1,182 @@
+/* Entrada (login / cadastro): cartão central sobre o fundo suave da marca */
+
+.authPage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100dvh;
+    padding: 24px 16px;
+    box-sizing: border-box;
+    overflow: hidden;
+    background:
+        radial-gradient(48rem 30rem at 12% 8%, rgba(11, 110, 125, 0.16), transparent 70%),
+        radial-gradient(40rem 28rem at 92% 96%, rgba(11, 110, 125, 0.14), transparent 70%),
+        linear-gradient(160deg, #F4F8F9 0%, #EAF1F3 100%);
+    font-family: var(--font-ui);
+    color: var(--text);
+}
+
+[data-theme='dark'] .authPage {
+    background:
+        radial-gradient(48rem 30rem at 12% 8%, rgba(31, 151, 168, 0.18), transparent 70%),
+        radial-gradient(40rem 28rem at 92% 96%, rgba(31, 151, 168, 0.12), transparent 70%),
+        var(--background);
+}
+
+.authCard {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: min(420px, 100%);
+    padding: 36px 32px 32px;
+    box-sizing: border-box;
+    border-radius: 24px;
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: 0 2px 6px rgba(16, 38, 43, 0.05), 0 24px 60px rgba(16, 38, 43, 0.12);
+    text-align: center;
+    animation: authRise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes authRise {
+    from { opacity: 0; transform: translateY(14px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+}
+
+.authCard__close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.authCard__close:hover {
+    background-color: var(--brand-soft);
+    color: var(--text);
+}
+
+.authCard__close svg {
+    width: 20px;
+    height: 20px;
+}
+
+.authCard__brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 18px;
+}
+
+.authCard__brand img {
+    width: 60px;
+    height: auto;
+    filter: drop-shadow(0 6px 14px rgba(11, 110, 125, 0.22));
+}
+
+.authCard__brand span {
+    font-size: 0.95rem;
+    font-weight: 800;
+    letter-spacing: 0.32em;
+    text-indent: 0.32em;
+    color: var(--brand-700);
+}
+
+[data-theme='dark'] .authCard__brand span {
+    color: var(--nav-active);
+}
+
+.authCard__title {
+    margin: 0;
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.authCard__subtitle {
+    margin: 6px 0 22px;
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+
+/* Abas em controle segmentado; a "pílula" desliza entre elas */
+.authTabs {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-bottom: 20px;
+    padding: 4px;
+    border-radius: 999px;
+    background-color: var(--surface-2);
+    border: 1px solid var(--line);
+}
+
+.authTabs__thumb {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc(50% - 4px);
+    border-radius: 999px;
+    background-color: var(--surface);
+    box-shadow: 0 1px 3px rgba(16, 38, 43, 0.12);
+    transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.authTabs.second .authTabs__thumb {
+    transform: translateX(100%);
+}
+
+.authTabs button {
+    position: relative;
+    z-index: 1;
+    height: 40px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.authTabs button:hover {
+    color: var(--text);
+}
+
+.authTabs button.on {
+    color: var(--brand-700);
+}
+
+[data-theme='dark'] .authTabs button.on {
+    color: var(--nav-active);
+}
+
+@media (max-width: 480px) {
+    .authCard {
+        padding: 32px 20px 24px;
+        border-radius: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .authCard,
+    .authTabs__thumb {
+        animation: none;
+        transition: none;
+    }
+}

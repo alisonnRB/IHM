@@ -1,0 +1,35 @@
+{
+    "en": {
+        "generos": "Favorite genres",
+        "subtitulo": "Pick up to {n} genres. We use them to recommend books and to show on your profile.",
+        "voltar": "Back to profile",
+        "limite": "You reached the limit. Unmark one to choose another.",
+        "salvo": "Saved!",
+        "erro": "Could not save. Please try again.",
+        "cancelar": "Cancel",
+        "salvar": "Save",
+        "salvando": "Saving..."
+    },
+    "pt": {
+        "generos": "Gêneros favoritos",
+        "subtitulo": "Escolha até {n} gêneros. Eles aparecem no seu perfil e ajudam a recomendar livros.",
+        "voltar": "Voltar ao perfil",
+        "limite": "Você chegou ao limite. Desmarque um para escolher outro.",
+        "salvo": "Salvo!",
+        "erro": "Não foi possível salvar. Tente novamente.",
+        "cancelar": "Cancelar",
+        "salvar": "Salvar",
+        "salvando": "Salvando..."
+    },
+    "es": {
+        "generos": "Géneros favoritos",
+        "subtitulo": "Elige hasta {n} géneros. Aparecen en tu perfil y ayudan a recomendar libros.",
+        "voltar": "Volver al perfil",
+        "limite": "Llegaste al límite. Desmarca uno para elegir otro.",
+        "salvo": "¡Guardado!",
+        "erro": "No se pudo guardar. Inténtalo de nuevo.",
+        "cancelar": "Cancelar",
+        "salvar": "Guardar",
+        "salvando": "Guardando..."
+    }
+}

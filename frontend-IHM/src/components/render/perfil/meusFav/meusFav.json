@@ -1,0 +1,26 @@
+{
+    "en": {
+        "title": "My favorites",
+        "subtitulo": "Books you starred to read whenever you want.",
+        "voltar": "Back to profile",
+        "explorar": "Explore books",
+        "ler": "start reading",
+        "vazio": "No favorite books yet."
+    },
+    "pt": {
+        "title": "Meus favoritos",
+        "subtitulo": "Livros que você marcou com estrela para ler quando quiser.",
+        "voltar": "Voltar ao perfil",
+        "explorar": "Explorar livros",
+        "ler": "começar a ler",
+        "vazio": "Nenhum livro favoritado ainda."
+    },
+    "es": {
+        "title": "Mis favoritos",
+        "subtitulo": "Libros que marcaste con estrella para leer cuando quieras.",
+        "voltar": "Volver al perfil",
+        "explorar": "Explorar libros",
+        "ler": "empezar a leer",
+        "vazio": "Aún no tienes libros favoritos."
+    }
+}

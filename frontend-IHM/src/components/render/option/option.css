@@ -1,0 +1,648 @@
+/* Ajustes */
+
+.settingsPage {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    width: min(760px, calc(100% - 32px));
+    margin: 32px auto 0;
+    padding-bottom: 120px;
+    box-sizing: border-box;
+    color: var(--text);
+}
+
+.settingsPage > * {
+    animation: settingsIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.settingsPage > :nth-child(2) { animation-delay: 40ms; }
+.settingsPage > :nth-child(3) { animation-delay: 80ms; }
+.settingsPage > :nth-child(4) { animation-delay: 120ms; }
+.settingsPage > :nth-child(5) { animation-delay: 160ms; }
+
+@keyframes settingsIn {
+    from { opacity: 0; translate: 0 8px; }
+}
+
+/* ---------------------------------------------------------------- cabeçalho */
+
+.settingsHead {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.settingsHead__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
+    background-color: var(--brand-soft);
+    color: var(--brand-600);
+}
+
+.settingsHead__icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+.settingsHead h1 {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 750;
+    letter-spacing: -0.01em;
+    color: var(--text);
+}
+
+.settingsHead p {
+    margin: 2px 0 0;
+    font-size: 0.95rem;
+    color: var(--muted);
+}
+
+/* ---------------------------------------------------------------- conta */
+
+.settingsAccount {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 20px;
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--card-shadow);
+    color: var(--text);
+    text-decoration: none;
+    transition: border-color var(--speed), transform var(--speed);
+}
+
+.settingsAccount:hover {
+    border-color: color-mix(in srgb, var(--brand-600) 45%, var(--line));
+}
+
+.settingsAccount:active {
+    transform: scale(0.995);
+}
+
+.settingsAccount__skeleton {
+    display: block;
+    flex: none;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--surface-2);
+    animation: settingsPulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes settingsPulse {
+    to { opacity: 0.5; }
+}
+
+.settingsAccount__text {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    gap: 2px;
+}
+
+.settingsAccount__text strong {
+    display: block;
+    overflow: hidden;
+    font-size: 1.05rem;
+    font-weight: 700;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.settingsAccount__text small {
+    display: block;
+    overflow: hidden;
+    font-size: 0.85rem;
+    color: var(--muted);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.settingsAccount__go {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    gap: 6px;
+    height: 38px;
+    padding: 0 10px 0 14px;
+    border-radius: 999px;
+    background-color: var(--surface-2);
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--brand-600);
+}
+
+.settingsAccount__go svg {
+    width: 17px;
+    height: 17px;
+}
+
+/* ---------------------------------------------------------------- cartões */
+
+.settingsCard {
+    display: flex;
+    flex-direction: column;
+    padding: 18px 18px 8px;
+    border-radius: 20px;
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--card-shadow);
+}
+
+.settingsCard h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.settingsCard h2 svg {
+    width: 16px;
+    height: 16px;
+    color: var(--brand-600);
+}
+
+.settingsCard.danger {
+    border-color: color-mix(in srgb, var(--danger) 35%, var(--line));
+}
+
+.settingsCard.danger h2,
+.settingsCard.danger h2 svg {
+    color: var(--danger);
+}
+
+/* Bloco com rótulo em cima e escolhas embaixo */
+.settingsBlock {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px 0 16px;
+    border-bottom: 1px solid var(--line);
+}
+
+.settingsBlock__label {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.settingsBlock__label strong,
+.settingsRow__text strong {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.98rem;
+    font-weight: 650;
+    color: var(--text);
+}
+
+.settingsBlock__label strong svg {
+    width: 17px;
+    height: 17px;
+    color: var(--brand-600);
+}
+
+.settingsBlock__label small,
+.settingsRow__text small {
+    display: block;
+    font-size: 0.85rem;
+    line-height: 1.35;
+    color: var(--muted);
+}
+
+/* ---------------------------------------------------------------- tema */
+
+.themeChoice {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.themeOption {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 16px;
+    background-color: var(--surface-2);
+    border: 2px solid transparent;
+    color: var(--text);
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color var(--speed), transform var(--speed), box-shadow var(--speed);
+}
+
+.themeOption:hover {
+    border-color: color-mix(in srgb, var(--brand-600) 35%, transparent);
+}
+
+.themeOption:active {
+    transform: scale(0.985);
+}
+
+.themeOption.on {
+    border-color: var(--brand-600);
+    box-shadow: 0 0 0 4px var(--brand-soft);
+}
+
+.themeOption__name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 4px 2px;
+    font-size: 0.92rem;
+    font-weight: 650;
+}
+
+.themeOption__name svg {
+    width: 17px;
+    height: 17px;
+    color: var(--brand-600);
+}
+
+.themeOption__name .themeOption__check {
+    margin-left: auto;
+    width: 20px;
+    height: 20px;
+    padding: 3px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background-color: var(--brand-600);
+    color: #fff;
+}
+
+/* Miniatura da interface */
+.themePreview {
+    position: relative;
+    display: block;
+    height: 92px;
+    overflow: hidden;
+    border-radius: 11px;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    --pv-bg: #F4F7F8;
+    --pv-bar: #BFD5DA;
+    --pv-side: #FFFFFF;
+    --pv-card: #FFFFFF;
+    --pv-line: #D9E3E6;
+    --pv-btn: #0B6E7D;
+    background-color: var(--pv-bg);
+}
+
+.themePreview.dark {
+    border-color: rgba(255, 255, 255, 0.08);
+    --pv-bg: #0F1E22;
+    --pv-bar: #123A42;
+    --pv-side: #132A30;
+    --pv-card: #18323A;
+    --pv-line: #2A4A52;
+    --pv-btn: #1FA3B5;
+}
+
+.themePreview span {
+    position: absolute;
+    display: block;
+}
+
+.themePreview__bar {
+    inset: 0 0 auto 0;
+    height: 16px;
+    background-color: var(--pv-bar);
+}
+
+.themePreview__side {
+    top: 16px;
+    bottom: 0;
+    left: 0;
+    width: 18%;
+    background-color: var(--pv-side);
+}
+
+.themePreview__card {
+    top: 28px;
+    left: 26%;
+    right: 8%;
+    bottom: 12px;
+    border-radius: 8px;
+    background-color: var(--pv-card);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.themePreview__line {
+    left: 10px;
+    height: 6px;
+    border-radius: 6px;
+    background-color: var(--pv-line);
+}
+
+.themePreview__line.w60 { top: 10px; width: 60%; }
+.themePreview__line.w40 { top: 22px; width: 40%; }
+
+.themePreview__btn {
+    right: 10px;
+    bottom: 9px;
+    width: 34px;
+    height: 12px;
+    border-radius: 12px;
+    background-color: var(--pv-btn);
+}
+
+/* ---------------------------------------------------------------- idioma */
+
+.langChoice {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.langOption {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    height: 52px;
+    padding: 0 12px;
+    border-radius: 14px;
+    background-color: var(--surface-2);
+    border: 2px solid transparent;
+    color: var(--text);
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color var(--speed), transform var(--speed);
+}
+
+.langOption:hover {
+    border-color: color-mix(in srgb, var(--brand-600) 35%, transparent);
+}
+
+.langOption:active {
+    transform: scale(0.98);
+}
+
+.langOption.on {
+    border-color: var(--brand-600);
+    background-color: var(--brand-soft);
+}
+
+.langOption__tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 30px;
+    height: 24px;
+    border-radius: 7px;
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--brand-600);
+}
+
+.langOption__name {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.langOption__check {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: var(--brand-600);
+}
+
+/* ---------------------------------------------------------------- linhas */
+
+.settingsRow {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 64px;
+    padding: 10px 0;
+    box-sizing: border-box;
+    border-bottom: 1px solid var(--line);
+    background: none;
+    color: var(--text);
+    font-family: inherit;
+    text-align: left;
+}
+
+.settingsCard > .settingsRow:last-child,
+.settingsCard > .settingsBlock:last-child {
+    border-bottom: none;
+}
+
+.settingsRow.action {
+    margin: 0 -10px;
+    padding: 10px;
+    width: calc(100% + 20px);
+    border-radius: 14px;
+    border-bottom: none;
+    cursor: pointer;
+    transition: background-color var(--speed);
+}
+
+.settingsRow.action + .settingsRow.action {
+    position: relative;
+}
+
+.settingsRow.action + .settingsRow.action::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 10px;
+    right: 10px;
+    border-top: 1px solid var(--line);
+}
+
+.settingsRow.action:hover:not(:disabled) {
+    background-color: var(--surface-2);
+}
+
+.settingsRow.action:disabled {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+.settingsRow__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background-color: var(--brand-soft);
+    color: var(--brand-600);
+}
+
+.settingsRow__icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+.settingsCard.danger .settingsRow__icon {
+    background-color: color-mix(in srgb, var(--danger) 12%, transparent);
+    color: var(--danger);
+}
+
+.settingsRow__text {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    gap: 2px;
+}
+
+.settingsRow__chevron {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: var(--muted);
+}
+
+/* Interruptor */
+.settingsSwitch {
+    position: relative;
+    display: inline-block;
+    flex: none;
+    width: 48px;
+    height: 28px;
+    padding: 0;
+    border-radius: 999px;
+    background-color: var(--line);
+    cursor: pointer;
+    transition: background-color var(--speed);
+}
+
+.settingsSwitch span {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    display: block;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background-color: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    transition: transform var(--speed) cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.settingsSwitch.on {
+    background-color: var(--brand-600);
+}
+
+.settingsSwitch.on span {
+    transform: translateX(20px);
+}
+
+/* Botão de excluir */
+.settingsDanger {
+    flex: none;
+    height: 38px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1.5px solid color-mix(in srgb, var(--danger) 55%, transparent);
+    background: none;
+    color: var(--danger);
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color var(--speed), color var(--speed);
+}
+
+.settingsDanger:hover {
+    background-color: var(--danger);
+    color: #fff;
+}
+
+/* ---------------------------------------------------------------- mobile */
+
+@media (max-width: 640px) {
+    .settingsPage {
+        width: calc(100% - 24px);
+        margin-top: 18px;
+        gap: 14px;
+    }
+
+    .settingsHead__icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 14px;
+    }
+
+    .settingsHead h1 {
+        font-size: 1.3rem;
+    }
+
+    .settingsHead p {
+        font-size: 0.88rem;
+    }
+
+    .settingsAccount {
+        padding: 12px;
+    }
+
+    .settingsAccount__goText {
+        display: none;
+    }
+
+    .settingsAccount__go {
+        padding: 0 8px;
+    }
+
+    .settingsCard {
+        padding: 14px 14px 4px;
+    }
+
+    .themePreview {
+        height: 70px;
+    }
+
+    .langChoice {
+        gap: 8px;
+    }
+
+    .langOption {
+        justify-content: center;
+        height: 46px;
+        padding: 0 8px;
+    }
+
+    .langOption__tag,
+    .langOption__check {
+        display: none;
+    }
+
+    .langOption__name {
+        flex: none;
+        text-align: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .settingsPage > * { animation: none; }
+}

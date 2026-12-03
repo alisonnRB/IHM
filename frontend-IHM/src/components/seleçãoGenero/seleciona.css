@@ -1,0 +1,126 @@
+/* Grade de gêneros (perfil e cadastro de livro) */
+
+.genreGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+    width: 100%;
+}
+
+.genreOpt {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 0 16px 0 12px;
+    border-radius: 16px;
+    border: 1.5px solid var(--line);
+    background-color: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    animation: genreIn 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(var(--k, 0) * 18ms);
+    transition: border-color var(--speed, 0.2s), background-color var(--speed, 0.2s), color var(--speed, 0.2s), transform 0.12s ease, box-shadow var(--speed, 0.2s);
+}
+
+@keyframes genreIn {
+    from { opacity: 0; translate: 0 6px; }
+}
+
+.genreOpt:not(:disabled):hover {
+    border-color: color-mix(in srgb, var(--brand-600) 55%, var(--line));
+    background-color: var(--brand-soft);
+}
+
+.genreOpt:not(:disabled):active {
+    transform: scale(0.97);
+}
+
+.genreOpt__check {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1.5px solid var(--line);
+    color: transparent;
+    transition: background-color var(--speed, 0.2s), border-color var(--speed, 0.2s), color var(--speed, 0.2s);
+}
+
+.genreOpt__check svg {
+    width: 14px;
+    height: 14px;
+    stroke-width: 3;
+}
+
+.genreOpt__name {
+    display: block;
+    min-width: 0;
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-transform: capitalize;
+    overflow-wrap: anywhere;
+}
+
+.genreOpt.on {
+    border-color: var(--brand-600);
+    background-color: var(--brand-soft);
+    color: var(--brand-700);
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--brand-600) 18%, transparent);
+}
+
+[data-theme='dark'] .genreOpt.on {
+    color: var(--text);
+}
+
+.genreOpt.on .genreOpt__check {
+    background-color: var(--brand-600);
+    border-color: var(--brand-600);
+    color: #FFFFFF;
+    animation: genrePop 0.25s ease;
+}
+
+@keyframes genrePop {
+    50% { transform: scale(1.18); }
+}
+
+.genreOpt:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.genreOpt.skeleton {
+    border-color: transparent;
+    background: linear-gradient(90deg, var(--surface-2) 25%, var(--line) 50%, var(--surface-2) 75%);
+    background-size: 200% 100%;
+    animation: genreShimmer 1.2s linear infinite;
+    cursor: default;
+}
+
+@keyframes genreShimmer {
+    to { background-position: -200% 0; }
+}
+
+@media (max-width: 480px) {
+    .genreGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .genreOpt {
+        min-height: 48px;
+        padding: 0 12px 0 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .genreOpt,
+    .genreOpt.on .genreOpt__check {
+        animation: none;
+    }
+}

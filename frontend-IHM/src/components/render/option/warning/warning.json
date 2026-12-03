@@ -1,0 +1,26 @@
+{
+    "en": {
+        "titulo": "Delete your account?",
+        "confirmar": "Your profile, books, posts and messages will be removed. To confirm, you will be asked to sign in again. This cannot be undone.",
+        "cancelar": "Cancel",
+        "excluir": "Delete account",
+        "excluindo": "Deleting...",
+        "erro": "Could not delete the account. Try again."
+    },
+    "pt": {
+        "titulo": "Excluir sua conta?",
+        "confirmar": "Seu perfil, livros, publicações e mensagens serão removidos. Para confirmar, você precisará entrar novamente. Esta ação não pode ser desfeita.",
+        "cancelar": "Cancelar",
+        "excluir": "Excluir conta",
+        "excluindo": "Excluindo...",
+        "erro": "Não foi possível excluir a conta. Tente novamente."
+    },
+    "es": {
+        "titulo": "¿Eliminar tu cuenta?",
+        "confirmar": "Se eliminarán tu perfil, libros, publicaciones y mensajes. Para confirmar, deberás iniciar sesión de nuevo. Esta acción no se puede deshacer.",
+        "cancelar": "Cancelar",
+        "excluir": "Eliminar cuenta",
+        "excluindo": "Eliminando...",
+        "erro": "No se pudo eliminar la cuenta. Inténtalo de nuevo."
+    }
+}

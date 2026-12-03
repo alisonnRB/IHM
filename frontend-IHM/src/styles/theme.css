@@ -1,0 +1,857 @@
+/*
+ * Camada visual moderna do IHM.
+ *
+ * Mantém a identidade (paleta teal, logo, botões em pílula, aba trapezoidal do título)
+ * e moderniza tipografia, cantos, sombras, foco e ícones. Os tokens de cor por tema
+ * ficam em App.jsx; aqui ficam os valores padrão (tema claro) e as regras globais.
+ *
+ * As folhas dos componentes carregam depois desta (rotas lazy), por isso os seletores
+ * abaixo usam "html body" quando precisam vencer a especificidade delas.
+ */
+
+:root {
+    --font-ui: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-read: 'Lora Variable', 'Lora', Georgia, 'Times New Roman', serif;
+
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --radius-pill: 999px;
+    --speed: .18s;
+
+    /* Tema claro (padrão); App.jsx reaplica estes valores ao trocar de tema */
+    --surface: #FFFFFF;
+    --surface-2: #F3F8F9;
+    --text: #10262B;
+    --muted: #5E767C;
+    --line: rgba(19, 80, 92, 0.12);
+    --brand-600: #0B6E7D;
+    --brand-700: #13505C;
+    --brand-soft: rgba(11, 110, 125, 0.10);
+    --nav-icon: #4F6F76;
+    --nav-hover: rgba(11, 110, 125, 0.07);
+    --nav-active: #0B6E7D;
+    --nav-active-bg: rgba(11, 110, 125, 0.12);
+    --tab-bg: #B7CFD3;
+    --danger: #E5484D;
+    --card-shadow: 0 1px 2px rgba(16, 38, 43, 0.06), 0 8px 24px rgba(16, 38, 43, 0.07);
+
+    /* Valores refinados das variáveis antigas (mesmos do App.jsx) */
+    --barra: #F6FAFB;
+    --caixafeed: #FFFFFF;
+    --chat-bg: #EEF4F5;
+    --barra-busca: #FFFFFF;
+    --card-livro: #FFFFFF;
+    --exclui-conta: #E5484D;
+}
+
+/* ---------- Base ---------- */
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    font-family: var(--font-ui);
+    font-feature-settings: 'cv11', 'ss01';
+    background-color: var(--background);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+/* Campos e botões não herdam a fonte por padrão */
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
+html body .render {
+    font-family: var(--font-ui);
+}
+
+button,
+a,
+[role='button'] {
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Foco visível só na navegação por teclado */
+:focus-visible:not(input):not(textarea):not(select):not([contenteditable]) {
+    outline: 2px solid var(--brand-600) !important;
+    outline-offset: 2px;
+}
+
+/* Campos de texto mostram o foco na própria borda (sem anel duplicado) */
+input:not([type='checkbox']):not([type='radio']):focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    outline: none;
+}
+
+::selection {
+    background: color-mix(in srgb, var(--brand-600) 28%, transparent);
+}
+
+/* Barra de rolagem fina, na cor da marca */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--brand-600) 55%, transparent) transparent;
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+    background-color: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: color-mix(in srgb, var(--brand-600) 55%, transparent);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background-color: var(--brand-600);
+}
+
+/* ---------- Aba do título (trapézio da identidade, agora em CSS) ---------- */
+
+html body .render #titlePerfil {
+    position: relative;
+    background: none;
+    isolation: isolate;
+    font-family: var(--font-ui);
+    font-weight: 700;
+    font-size: 1.6em;
+    letter-spacing: 0.14em;
+    /* compensa o espaçamento após a última letra, para o texto ficar no centro real */
+    text-indent: 0.14em;
+    color: #FFFFFF;
+    text-shadow: 0 1px 2px rgba(11, 59, 68, 0.25);
+}
+
+/*
+ * O bloco do título começa 70px acima da área de conteúdo (top: -70px nas folhas das
+ * páginas). A aba é desenhada de 65px a 135px dele: encosta no cabeçalho, que agora rola
+ * junto, e o texto (centralizado no bloco de 200px) fica no meio da aba.
+ */
+html body .render #titlePerfil::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: 65px;
+    height: 70px;
+    left: 6%;
+    right: 6%;
+    background: var(--tab-bg);
+    border-radius: 0 0 22px 22px;
+    clip-path: polygon(0 0, 100% 0, 84% 100%, 16% 100%);
+    -webkit-clip-path: polygon(0 0, 100% 0, 84% 100%, 16% 100%);
+}
+
+/* Cantos inferiores arredondados (o clip-path recorta o border-radius) */
+html body .render #titlePerfil::after {
+    content: '';
+    position: absolute;
+    z-index: -2;
+    top: 65px;
+    height: 70px;
+    left: 20%;
+    right: 20%;
+    background: var(--tab-bg);
+    border-radius: 0 0 20px 20px;
+}
+
+/* ---------- Notificações e botão flutuante ---------- */
+
+html body .content-notifica {
+    height: 44px;
+    width: 44px;
+    padding: 0;
+    box-sizing: border-box;
+    background-color: var(--surface);
+    color: var(--brand-700);
+    border: 1px solid var(--line);
+    box-shadow: var(--card-shadow);
+    transition: transform var(--speed), box-shadow var(--speed), color var(--speed);
+}
+
+[data-theme='dark'] body .content-notifica {
+    color: var(--nav-active);
+}
+
+html body .content-notifica:hover {
+    transform: translateY(-1px);
+    color: var(--brand-600);
+}
+
+html body .content-notifica svg {
+    width: 22px;
+    height: 22px;
+}
+
+/* ---------- Feed ---------- */
+
+/* Seguindo / Para você e Livros / Publicações: controle segmentado */
+html body .btPB {
+    display: flex;
+    width: min(520px, 90%);
+    margin: 0 auto 32px;
+    padding: 4px;
+    gap: 4px;
+    height: 46px;
+    box-sizing: border-box;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background-color: var(--surface-2);
+}
+
+html body .btPB .btL {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+
+html body .btPBF {
+    padding: 4px;
+    gap: 4px;
+    height: 46px;
+    box-sizing: border-box;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background-color: var(--surface-2);
+}
+
+html body .btPBF .btLF,
+html body .btPBF .btLF:first-child,
+html body .btPBF .btLF:last-child,
+html body .btPB .btL {
+    border: none;
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    background: transparent;
+    transition: background-color var(--speed), color var(--speed), box-shadow var(--speed);
+}
+
+html body .btPBF .btLF.sets,
+html body .btPB .btL.sets {
+    background-color: var(--surface);
+    color: var(--brand-600);
+    box-shadow: 0 1px 3px rgba(16, 38, 43, 0.12);
+}
+
+[data-theme='dark'] body .btPBF .btLF.sets,
+[data-theme='dark'] body .btPB .btL.sets {
+    background-color: var(--brand-soft);
+    color: var(--nav-active);
+}
+
+/* ---------- Busca e listas ---------- */
+
+/* Barra de busca: pílula com borda suave */
+html body #searchText {
+    font-weight: 500;
+    border: 1px solid var(--line);
+    border-right: none;
+    box-shadow: var(--card-shadow);
+    clip-path: inset(-30px 0 -30px -30px);
+}
+
+html body #searchText::placeholder {
+    color: var(--muted);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+
+html body #searchImg {
+    border: 1px solid var(--line);
+    border-left: none;
+    box-shadow: var(--card-shadow);
+    clip-path: inset(-30px -30px -30px 0);
+    background-size: 40% 40%;
+    transition: background-color var(--speed);
+}
+
+html body #searchImg:hover {
+    background-color: var(--brand-soft);
+}
+
+html body .TelaLivros input,
+html body .TelaBusca input {
+    font-family: var(--font-ui);
+}
+
+/* ---------- Perfil ---------- */
+
+html body #nome {
+    align-items: center;
+    padding: 6px 18px;
+    border-radius: var(--radius-pill);
+    background-color: var(--brand-700);
+    color: #FFFFFF;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+html body .boxName #fotoPerfil {
+    box-shadow: 0 0 0 6px var(--surface), 0 0 0 8px color-mix(in srgb, var(--brand-600) 35%, transparent), 0 18px 40px rgba(16, 38, 43, 0.18);
+}
+
+/* ---------- Botões em pílula (identidade) com acabamento moderno ---------- */
+
+html body button {
+    transition: filter var(--speed), transform var(--speed), background-color var(--speed), box-shadow var(--speed);
+}
+
+html body button:not(:disabled):active {
+    transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* ---------- Leitura ---------- */
+
+html body .paginaLer .tituloLer {
+    font-family: var(--font-read);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-align: center;
+}
+
+html body .paginaLer .contentPagina {
+    font-family: var(--font-read);
+    font-size: 1.15rem;
+    line-height: 1.8;
+    max-width: 68ch;
+    margin: 0 auto;
+    word-break: normal;
+    overflow-wrap: break-word;
+    hyphens: auto;
+}
+
+html body .paginaLer .contentPagina p {
+    font-size: inherit;
+    margin-bottom: 1em;
+}
+
+html body .paginaLer .interval {
+    font-size: 2.4em;
+    letter-spacing: 0.4em;
+    color: var(--muted);
+}
+
+/* Lista de capítulos: pílulas com reticências em vez de texto cortado */
+html body #abaDeCap {
+    padding: 4px;
+    box-sizing: border-box;
+}
+
+html body #abaDeCap span {
+    -webkit-text-stroke: 0;
+}
+
+html body #abaDeCap .abaT {
+    display: block;
+    box-sizing: border-box;
+    padding: 0 16px;
+    line-height: 38px;
+    text-align: left;
+    text-overflow: ellipsis;
+    font-weight: 500;
+    font-size: 0.92rem;
+    right: 0;
+    border: 1px solid var(--line);
+    background-color: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 2px rgba(16, 38, 43, 0.06);
+    transition: background-color var(--speed), color var(--speed);
+}
+
+/* ---------- Perfil: alinhamentos ---------- */
+
+/* O lápis fica ao lado, sem empurrar o nome / título para fora do centro */
+html body .boxName > span,
+html body .boxtitleGender {
+    position: relative;
+    align-items: center;
+    justify-content: center;
+}
+
+html body .boxName > span .edit,
+html body .boxtitleGender .edit {
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    margin-left: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    width: 32px;
+    padding: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background-color var(--speed), color var(--speed);
+}
+
+/* Título "Gêneros favoritos" do tamanho do texto, para o lápis ficar colado nele */
+html body .boxGenero {
+    height: auto;
+    margin: 40px 0 48px;
+}
+
+html body .boxtitleGender {
+    height: auto;
+    width: max-content;
+    max-width: 90%;
+    margin: 0 auto 20px;
+}
+
+html body .boxtitleGender #titleGen {
+    margin: 0;
+}
+
+html body .boxName {
+    margin-bottom: 0;
+}
+
+html body .boxName > span .edit:hover,
+html body .boxtitleGender .edit:hover {
+    background-color: var(--brand-soft);
+    color: var(--brand-600);
+}
+
+html body .boxName > span .edit svg,
+html body .boxtitleGender .edit svg {
+    width: 18px;
+    height: 18px;
+}
+
+html body #titleGen,
+html body #titleLivro {
+    font-weight: 700;
+    font-size: 1.6em;
+    letter-spacing: 0.04em;
+    color: var(--text);
+}
+
+/* Seguidores: ícone e número alinhados */
+html body .numS {
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+html body .numS #medalha {
+    height: 30px;
+    width: 30px;
+    margin: 0;
+    object-fit: cover;
+}
+
+/* Gêneros favoritos: pílulas que quebram linha, centralizadas */
+html body .favGen {
+    height: auto;
+}
+
+html body .favGen .favGenList {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    max-width: 640px;
+    height: auto;
+}
+
+html body .favGen .boxGen {
+    height: 40px;
+    width: auto;
+    min-width: 0;
+    padding: 0 20px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    letter-spacing: 0.04em;
+    background-color: var(--brand-soft);
+    color: var(--brand-700);
+    border: 1px solid color-mix(in srgb, var(--brand-600) 25%, transparent);
+}
+
+[data-theme='dark'] body .favGen .boxGen {
+    color: var(--nav-active);
+}
+
+/* Botão seguir do perfil de outra pessoa */
+html body .seguir {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    padding: 0 22px;
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+}
+
+/* Abas com títulos longos ("MEUS FAVORITOS") crescem em vez de vazar */
+html body .render #titlePerfil {
+    width: max-content;
+    min-width: 300px;
+    padding-left: 72px;
+    padding-right: 72px;
+    box-sizing: border-box;
+    align-self: center;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Sino de notificações: sempre no canto superior direito, em todos os tamanhos */
+html body .content-notifica {
+    position: fixed;
+    top: 22px;
+    right: 24px;
+    left: auto;
+    bottom: auto;
+    margin: 0;
+}
+
+@media (orientation: portrait) {
+    html body .content-notifica {
+        top: 16px;
+        right: 16px;
+        height: 42px;
+        width: 42px;
+    }
+}
+
+/* ---------- Livros: busca logo abaixo da aba, largura contida ---------- */
+html body .TelaLivros #titlePerfil {
+    margin-bottom: -130px;
+}
+
+html body .TelaLivros .boxLivros {
+    height: auto;
+    margin: 56px auto 0;
+    padding: 0 24px;
+    max-width: 1000px;
+    box-sizing: border-box;
+}
+
+html body .TelaLivros .boxLivros #searchText,
+html body .TelaLivros .boxLivros #searchImg {
+    height: 54px;
+    box-sizing: border-box;
+}
+
+html body .TelaLivros .boxLivros #searchText {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+}
+
+html body .TelaLivros .boxLivros #searchImg {
+    flex: 0 0 64px;
+}
+
+html body .TelaLivros .filtros {
+    max-width: 1000px;
+    margin: 8px auto 12px;
+    padding: 0 24px;
+    box-sizing: border-box;
+}
+
+html body .TelaLivros .filtros #title {
+    width: 100%;
+    padding-left: 8px;
+}
+
+html body .TelaLivros .filtros #title p {
+    gap: 8px;
+    align-items: center;
+    font-size: 0.82em;
+    letter-spacing: 0.06em;
+    color: var(--brand-700);
+}
+
+[data-theme='dark'] html body .TelaLivros .filtros #title p,
+html[data-theme='dark'] body .TelaLivros .filtros #title p {
+    color: var(--nav-active);
+}
+
+html body .TelaLivros .BOXS {
+    min-width: 0;
+    width: 100%;
+}
+
+@media (max-width: 700px) {
+    html body .TelaLivros .boxLivros {
+        margin-top: 20px;
+        padding: 0 12px;
+    }
+
+    html body .TelaLivros .filtros {
+        padding: 0 12px;
+    }
+}
+
+/* Listas de publicações: respiro lateral no celular */
+@media (max-width: 768px) {
+    html body .renderPosts,
+    html body .MyPosts {
+        width: 100%;
+        padding-left: 12px;
+        padding-right: 12px;
+        box-sizing: border-box;
+    }
+}
+
+html body .renderPosts {
+    margin-top: 32px;
+}
+
+/* Busca: foco indicado pela borda da pílula */
+html body #searchText:focus {
+    border-color: var(--brand-600);
+}
+
+/* ---------- Campo de comentário (feed e leitura) ---------- */
+html body #boxComent .campoComent {
+    position: relative;
+    height: auto;
+    margin: 4px 0 12px;
+}
+
+html body #boxComent .campoComent input {
+    position: static;
+    left: auto;
+    width: 100%;
+    min-width: 0;
+    height: 46px;
+    padding: 0 58px 0 18px;
+    box-sizing: border-box;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background-color: var(--surface-2) !important;
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: 0.95rem;
+    transition: border-color var(--speed), box-shadow var(--speed);
+}
+
+html body #boxComent .campoComent input::placeholder {
+    color: var(--muted);
+}
+
+html body #boxComent .campoComent input:focus {
+    outline: none;
+    border-color: var(--brand-600);
+    box-shadow: 0 0 0 3px var(--brand-soft);
+}
+
+html body #enviaCom {
+    position: absolute;
+    right: 5px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: var(--brand-600);
+    color: #fff;
+    cursor: pointer;
+    transition: background-color var(--speed), opacity var(--speed), transform var(--speed);
+}
+
+html body #enviaCom svg {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    margin-left: 2px; /* compensa o desenho da seta, que pesa à esquerda */
+}
+
+html body #enviaCom:hover:not(:disabled) {
+    background-color: var(--brand-700);
+}
+
+html body #enviaCom:active:not(:disabled) {
+    transform: translateY(-50%) scale(.94);
+}
+
+html body #enviaCom:disabled {
+    opacity: .45;
+    cursor: default;
+}
+
+html body #enviaCom:focus-visible {
+    outline: 2px solid var(--brand-600);
+    outline-offset: 2px;
+}
+
+html body #boxComent .comentarios {
+    height: auto;
+    margin-top: 0;
+    padding: 0 4px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+html body .comentarios .comentaP {
+    height: auto;
+    border-top: 1px solid var(--line);
+}
+
+/* ---------- Itens de comentário ---------- */
+html body #comentary {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    height: auto;
+    padding-top: 6px;
+}
+
+html body #comentary .userComent {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+}
+
+html body #comentary .boxComent {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+}
+
+html body #comentary .boxComent .nomeComent {
+    display: block;
+    height: auto;
+    padding: 0;
+    font-size: 0.9rem;
+}
+
+html body #comentary .boxComent .coment {
+    display: block;
+    height: auto;
+    padding: 2px 0 0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    word-break: normal;
+    overflow-wrap: anywhere;
+}
+
+html body #comentary .btsCurti {
+    flex: 0 0 auto;
+    width: auto;
+    min-height: 0;
+    align-items: center;
+    gap: 6px;
+    padding-top: 4px;
+}
+
+html body #infosComent {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: auto;
+    width: auto;
+    padding-left: 56px;
+    margin: 4px 0 12px;
+    -webkit-text-stroke: 0;
+    color: var(--muted);
+    font-size: 0.8rem;
+}
+
+html body #infosComent p {
+    margin: 0;
+    line-height: 1;
+}
+
+html body #infosComent .reply {
+    -webkit-text-stroke: 0;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+html body #infosComent .seeReply {
+    bottom: auto;
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+html body #resposta {
+    position: relative;
+    width: auto;
+    height: auto;
+    margin: 0 0 14px 56px;
+}
+
+html body #resposta input {
+    width: 100%;
+    height: 42px;
+    padding: 0 54px 0 16px;
+    box-sizing: border-box;
+    border: 1px solid var(--line);
+    background-color: var(--surface-2);
+    color: var(--text);
+}
+
+html body #resposta input:focus {
+    border-color: var(--brand-600);
+}
+
+html body #enviaRes {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    padding: 6px;
+    box-sizing: border-box;
+    object-fit: contain;
+    cursor: pointer;
+}
+
+
+
+/* O fundo da página acompanha o tema e não "estica" mostrando outra cor ao arrastar */
+html {
+    background-color: var(--background);
+    overscroll-behavior-y: none;
+}
+
+body {
+    overscroll-behavior-y: none;
+}

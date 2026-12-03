@@ -1,0 +1,387 @@
+/*
+ * Publicação do feed: cartão com autor no topo, texto, enquete opcional e
+ * capa do livro vinculado na lateral. A altura acompanha o conteúdo.
+ */
+
+.postCard {
+    width: min(860px, 100%);
+    margin: 0 auto 28px;
+    box-sizing: border-box;
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--card-shadow);
+    color: var(--text);
+    font-family: var(--font-ui);
+    overflow: hidden;
+    animation: postSurge 0.45s ease;
+}
+
+@keyframes postSurge {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+}
+
+.postCard__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.postCard__inner.hasBook {
+    grid-template-columns: 180px minmax(0, 1fr);
+}
+
+/* ---------- Capa do livro vinculado ---------- */
+
+.postCard__book {
+    position: relative;
+    display: block;
+    align-self: stretch;
+    min-height: 270px;
+    background: linear-gradient(160deg, var(--brand-600), var(--brand-700));
+    overflow: hidden;
+}
+
+.postCard__book img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+}
+
+.postCard__book:hover img {
+    transform: scale(1.03);
+}
+
+.postCard__noCover {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    color: #FFFFFF;
+    font-family: var(--font-read);
+    font-weight: 700;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Conteúdo ---------- */
+
+.postCard__main {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+    padding: 18px 24px 22px;
+}
+
+.postCard__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 36px;
+}
+
+.postCard__author {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    color: var(--text);
+    font-weight: 700;
+    font-size: 0.92rem;
+    text-decoration: none;
+}
+
+.postCard__author:hover span {
+    color: var(--brand-700);
+}
+
+[data-theme='dark'] .postCard__author:hover span {
+    color: var(--nav-active);
+}
+
+.postCard__author img {
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    background-color: var(--surface-2);
+}
+
+.postCard__author span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.postCard__iconBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background-color var(--speed), color var(--speed);
+}
+
+.postCard__iconBtn svg {
+    width: 18px;
+    height: 18px;
+}
+
+.postCard__iconBtn:hover {
+    color: var(--danger);
+    background-color: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+
+.postCard__confirm {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
+.postCard__pill {
+    height: 32px;
+    padding: 0 14px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.postCard__pill.danger {
+    border-color: transparent;
+    background-color: var(--danger);
+    color: #FFFFFF;
+}
+
+.postCard__text {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.6;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+/* Só texto: destaque maior, como antes, mas sem estourar o card */
+.postCard__text.big {
+    font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+    line-height: 1.45;
+    font-weight: 500;
+}
+
+/* ---------- Enquete ---------- */
+
+.postCard__poll {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.postCard__pollTitle {
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+.postCard__options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.postCard__options .selectBox {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 42px;
+    padding: 0 16px;
+    box-sizing: border-box;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line);
+    background-color: var(--surface-2);
+    color: var(--text);
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    overflow: hidden;
+    transition: background-color var(--speed), border-color var(--speed);
+}
+
+.postCard__options .selectBox:not(.vote):hover {
+    background-color: var(--brand-soft);
+    border-color: var(--brand-600);
+}
+
+.postCard__options .selectBox.vote {
+    position: relative;
+    padding: 0;
+    cursor: default;
+}
+
+/* Barra de resultado: o fundo cresce; o texto fica por cima ocupando a largura toda */
+.postCard__options .selectBox .vote {
+    height: 100%;
+    min-width: 4px;
+    border-radius: var(--radius-pill);
+    background-color: color-mix(in srgb, var(--brand-600) 26%, transparent);
+    transition: width 0.8s ease;
+}
+
+.postCard__options .selectBox .votes {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: auto;
+    height: 100%;
+    padding: 0 16px;
+}
+
+.postCard__options .votes p {
+    margin: 0;
+    max-height: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.postCard__options .votes p:last-child {
+    flex: 0 0 auto;
+    margin-right: 0;
+    font-weight: 700;
+    color: var(--brand-700);
+}
+
+[data-theme='dark'] .postCard__options .votes p:last-child {
+    color: var(--nav-active);
+}
+
+/* ---------- Ações ---------- */
+
+.postCard__actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+    border-top: 1px solid var(--line);
+}
+
+.postCard__action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background-color var(--speed), color var(--speed), transform var(--speed);
+}
+
+.postCard__action svg {
+    width: 22px;
+    height: 22px;
+}
+
+.postCard__action:hover,
+.postCard__action.on {
+    background-color: var(--brand-soft);
+    color: var(--brand-700);
+}
+
+[data-theme='dark'] .postCard__action:hover,
+[data-theme='dark'] .postCard__action.on {
+    color: var(--nav-active);
+}
+
+.postCard__action.like.on {
+    background-color: transparent;
+    color: #E5484D;
+    animation: postLike 0.4s ease;
+}
+
+.postCard__action.like.on svg {
+    fill: currentColor;
+}
+
+@keyframes postLike {
+    40% { transform: scale(1.25); }
+    100% { transform: scale(1); }
+}
+
+.postCard__action:focus-visible,
+.postCard__iconBtn:focus-visible,
+.postCard__pill:focus-visible {
+    outline: 2px solid var(--brand-600);
+    outline-offset: 2px;
+}
+
+.postCard__comments {
+    border-top: 1px solid var(--line);
+    padding: 8px 12px 12px;
+}
+
+.postCard__comments #boxComent {
+    width: 100%;
+    margin-top: 0;
+}
+
+/* ---------- Telas estreitas ---------- */
+
+@media (max-width: 640px) {
+    .postCard {
+        border-radius: var(--radius-md);
+        margin-bottom: 18px;
+    }
+
+    .postCard__inner.hasBook {
+        grid-template-columns: 112px minmax(0, 1fr);
+    }
+
+    .postCard__book {
+        min-height: 168px;
+    }
+
+    .postCard__main {
+        padding: 14px 14px 16px;
+        gap: 10px;
+    }
+
+    .postCard__options {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .postCard__text {
+        font-size: 0.98rem;
+    }
+}
+
+/* O espaçador do fim da lista só faz sentido na página de leitura */
+.postCard__comments .comentarios .interval {
+    display: none;
+}

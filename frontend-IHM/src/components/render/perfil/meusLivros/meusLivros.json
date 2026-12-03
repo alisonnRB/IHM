@@ -1,0 +1,23 @@
+{
+    "en": {
+        "title": "My books",
+        "subtitulo": "Manage, edit and follow how your books are doing.",
+        "voltar": "Back to profile",
+        "novo": "New book",
+        "vazio": "You haven't published any books yet."
+    },
+    "pt": {
+        "title": "Meus livros",
+        "subtitulo": "Gerencie, edite e acompanhe seus livros.",
+        "voltar": "Voltar ao perfil",
+        "novo": "Novo livro",
+        "vazio": "Você ainda não publicou livros."
+    },
+    "es": {
+        "title": "Mis libros",
+        "subtitulo": "Gestiona, edita y sigue tus libros.",
+        "voltar": "Volver al perfil",
+        "novo": "Nuevo libro",
+        "vazio": "Aún no has publicado libros."
+    }
+}
