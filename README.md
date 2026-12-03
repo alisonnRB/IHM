@@ -1,6 +1,36 @@
 # IHM — Leia, Escreva, Interaja
 
-Rede social de leitura e escrita: livros com capítulos, feed com enquetes, comentários, curtidas, seguidores e chat em tempo real.
+Rede social de leitura e escrita: livros com capítulos, feed com enquetes, comentários, curtidas, seguidores e chat em tempo real. Este repositório reúne o frontend, o backend e a configuração de login.
+
+## Sumário
+
+- [Funcionalidades](#funcionalidades)
+- [Arquitetura](#arquitetura)
+- [Como rodar](#como-rodar)
+- [Credenciais de teste](#credenciais-de-teste)
+- [Acessar de outro aparelho](#acessar-de-outro-aparelho-celular-na-mesma-rede)
+- [Estrutura do projeto](#estrutura-do-projeto)
+- [Frontend](#frontend)
+- [Backend](#backend-mvc--services)
+- [Autenticação](#autenticação-openid-connect)
+- [Banco de dados e migrations](#banco-de-dados-e-migrations)
+- [Dados de demonstração](#dados-de-demonstração)
+- [Rotas da API](#rotas-da-api)
+- [Variáveis de ambiente](#variáveis-de-ambiente)
+- [Problemas comuns](#problemas-comuns)
+- [Produção](#produção)
+- [Contribuição](#contribuição)
+
+## Funcionalidades
+
+- **Livros:** criar com capa, gêneros e classificação indicativa; escrever capítulos em editor de texto rico; publicar capítulo a capítulo; ler, favoritar, curtir, comentar e denunciar.
+- **Feed:** publicações com referência a livros e enquetes; abas "Para você" e "Seguindo".
+- **Pessoas:** busca, perfil com foto e gêneros favoritos, seguir.
+- **Chat:** mensagens em tempo real entre pessoas que se seguem mutuamente.
+- **Notificações:** seguidores, curtidas, comentários e novidades dos favoritos, com "seguir de volta".
+- **Ajustes:** tema claro ou escuro, idioma (português, inglês, espanhol), sons, senha, sair e excluir conta.
+
+## Arquitetura
 
 | Serviço      | Tecnologia                                   | Porta local |
 |--------------|----------------------------------------------|-------------|
@@ -10,66 +40,158 @@ Rede social de leitura e escrita: livros com capítulos, feed com enquetes, come
 | `db`         | MySQL 8.4 (dados da aplicação)               | 127.0.0.1:3306 |
 | `keycloak-db`| PostgreSQL 17 (dados do Keycloak)            | —           |
 
+Há ainda o `keycloak-setup`, um serviço que roda uma vez a cada subida, ajusta o realm e termina.
+
+```
+navegador ──► frontend (nginx :3000)
+                ├── /               app React
+                ├── /api, /uploads ─► backend (Apache) ──► db (MySQL)
+                ├── /ws            ─► backend (chat WebSocket)
+                └── /realms        ─► keycloak ──► keycloak-db (PostgreSQL)
+```
+
 ## Como rodar
 
+**Requisitos:** Docker com o plugin Compose (o modo de desenvolvimento usa `!reset`, que exige Compose 2.24 ou mais novo) e as portas 3000, 8080, 8081 e 3306 livres.
+
 ```bash
-cp .env.example .env        # preencha as senhas/segredos (openssl rand -hex 32)
+git clone https://github.com/alisonnRB/Server-IHM.git
+cd Server-IHM
+cp .env.example .env        # os valores de exemplo funcionam em desenvolvimento local
 docker compose up -d --build
 ```
 
-- App: http://localhost:3000 (em outro aparelho da rede: `http://<IP-desta-máquina>:3000`, veja [abaixo](#acessar-de-outro-aparelho-celular-na-mesma-rede)). Entre com uma das [contas de demonstração](#dados-de-demonstração) ou crie a sua em **Cadastre-se**.
-- Console do Keycloak: http://localhost:8081/admin (usuário `KEYCLOAK_ADMIN_USER`).
+Abra http://localhost:3000 e entre com uma das [contas de teste](#credenciais-de-teste). O primeiro `up` demora mais, porque as imagens são construídas, o Keycloak importa o realm e os dados de demonstração são criados em segundo plano.
 
-O primeiro `up` demora cerca de 1 minuto, enquanto o Keycloak inicializa e importa o realm. As tabelas do MySQL são criadas automaticamente pelas migrations na subida do backend.
+Para acompanhar a subida:
 
-Para desenvolvimento com hot reload (Vite e código PHP montado por volume):
+```bash
+docker compose ps
+docker compose logs -f backend      # os dados de demonstração terminam com "[seed] Pronto!"
+```
+
+| Comando | O que faz |
+|---|---|
+| `docker compose up -d --build` | Sobe ou atualiza tudo (use depois de um `git pull`) |
+| `docker compose stop` | Para os containers e mantém os dados |
+| `docker compose down` | Remove os containers e mantém os dados |
+| `docker compose down -v` | Remove também os volumes: **apaga todos os dados** |
+
+### Desenvolvimento com hot reload
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
 ```
 
-## Autenticação: OpenID Connect
+O frontend passa a ser servido pelo Vite e o código PHP é montado por volume.
 
-O login usa **OpenID Connect** (camada de identidade sobre OAuth 2.0) e o Keycloak como provedor:
+Para rodar só o Vite fora do Docker (Node 22), com os outros serviços no ar:
 
-- **SPA (`ihm-web`)**
-  - É um cliente público, sem segredo.
-  - Usa o fluxo *Authorization Code + PKCE (S256)* com `oidc-client-ts`.
-  - Os tokens ficam apenas no `sessionStorage` e são renovados pelo refresh token.
-- **API (`ihm-api`)**
-  - Atua como *resource server*: valida o access token de cada requisição (`Authorization: Bearer`).
-  - Verifica a assinatura RS256 pelas chaves do JWKS, além de `iss`, `aud = ihm-api`, `azp = ihm-web` e a expiração.
-  - No primeiro acesso cria o usuário local, ligado ao claim `sub`.
-- **Chat:** o WebSocket valida o mesmo access token na abertura da conexão e reconecta antes de ele expirar.
-- **Fica a cargo do Keycloak:**
-  - cadastro, senha (política mínima de 8 caracteres) e troca de senha (`kc_action=UPDATE_PASSWORD`);
-  - proteção contra força bruta: bloqueio temporário após 5 falhas;
-  - login com Google (provedor federado);
-  - logout único (SSO).
-- **Exclusão de conta**
-  - Exige login recente: o claim `auth_time` precisa ter no máximo 10 minutos. Caso contrário, o app pede a senha de novo (`max_age=0`).
-  - Depois disso, a conta é apagada no Keycloak, por uma conta de serviço via `client_credentials`, e todos os dados locais são removidos.
-  - Um access token emitido antes da exclusão não consegue recriar a conta.
+```bash
+docker compose up -d backend keycloak-setup
+cd frontend-IHM
+npm ci
+npm run dev                 # http://localhost:3000
+```
 
-### Login com Google
+O Vite encaminha `/api`, `/uploads` e `/ws` para `localhost:8080` e `/realms` para `localhost:8081` (mude com `API_PROXY_TARGET` e `KEYCLOAK_PROXY_TARGET`). Se o container `frontend` estiver rodando, pare-o antes (`docker compose stop frontend`), pois ele usa a mesma porta.
 
-1. No Google Cloud Console, crie um *OAuth client ID* do tipo **Web application** com o redirect URI `http://localhost:3000/realms/ihm/broker/google/endpoint` (o Google não aceita IPs de rede local como redirect, então o login com Google funciona só por `localhost` ou por um domínio).
-2. No `.env`, defina `GOOGLE_LOGIN_ENABLED=true`, `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET`.
+## Credenciais de teste
 
-> O realm (`keycloak/realm-ihm.json`) só é importado quando ainda não existe. O serviço `keycloak-setup` (script `keycloak/setup.sh`) roda a cada `docker compose up` e aplica ao realm existente o tema de login e os endereços de retorno. Outras mudanças depois da primeira subida: use o console do Keycloak, ou recrie o volume com `docker compose down -v` (isso apaga **todos** os dados).
+> Valem **somente para desenvolvimento local**. São os valores de exemplo versionados no repositório. Se você alterou o `.env`, valem os seus. Nunca use esses valores em produção.
 
-### Acessar de outro aparelho (celular na mesma rede)
+### Usuários do aplicativo
+
+Criados quando `SEED_DEMO_DATA=true`. Todas as contas usam a senha **`ihmdemo123`**. Entre com o usuário (ou com o e-mail `usuario@demo.ihm`):
+
+| Usuário | Nome | Perfil |
+|---|---|---|
+| `marina` | Marina Duarte | autora de fantasia, a conta com mais atividade |
+| `camila` | Camila Rocha | leitora que segue quase todo mundo |
+| `rafael` | Rafael Teixeira | poesia |
+| `lucas` | Lucas Almeida | suspense e mistério |
+| `beatriz` | Beatriz Nogueira | romance e drama |
+| `joao` | João Pedro Lima | ficção científica |
+| `thiago` | Thiago Martins | terror |
+| `ana` | Ana Clara Souza | crônicas |
+| `gabriel` | Gabriel Costa | infantojuvenil |
+| `helena` | Helena Prado | ensaios |
+| `isabela` | Isabela Freitas | leitora de poesia |
+| `pedro` | Pedro Henrique Alves | humor |
+
+Para testar o chat, entre com `marina` em uma janela e `camila` em uma janela anônima: as duas se seguem.
+
+### Serviços
+
+| Onde | Endereço | Usuário | Senha |
+|---|---|---|---|
+| Console do Keycloak | http://localhost:8081/admin | `admin` | `admin-dev` |
+| MySQL | `127.0.0.1:3306`, banco `ihm` | `ihm` | `ihm-senha-dev` |
+| MySQL (root) | `127.0.0.1:3306` | `root` | `ihm-root-dev` |
+
+## Acessar de outro aparelho (celular na mesma rede)
 
 O servidor do frontend é a porta de entrada única: ele entrega o app e encaminha `/api`, `/uploads`, `/ws` (chat) e `/realms` (login do Keycloak) para os serviços internos. Por isso basta abrir `http://<IP-desta-máquina>:3000` no celular (descubra o IP com `hostname -I` no Linux ou `ipconfig` no Windows) — não há URL para configurar. Se não abrir, libere a porta 3000 no firewall (ex.: `sudo ufw allow 3000/tcp`).
 
 Fora de HTTPS o navegador do celular não oferece `crypto.subtle`; o app inclui uma implementação de SHA-256 só para o PKCE do login (`src/auth/cryptoFallback.js`). HTTP é aceitável apenas na rede local: o realm exige HTTPS para acessos de IPs públicos.
 
-### Produção
+## Estrutura do projeto
 
-- Sirva tudo por **HTTPS**, com um proxy TLS na frente do serviço `frontend` (ele já encaminha API, chat e login e envia `X-Forwarded-*` ao Keycloak);
-  - `WEB_PUBLIC_URL=https://seu.dominio`;
-  - para fixar o domínio: `KC_HOSTNAME=https://seu.dominio` no Keycloak e `OIDC_TRUSTED_ISSUERS=https://seu.dominio/realms/ihm` no backend.
-- Para recuperar senha e verificar e-mail, configure SMTP no realm e ative `KEYCLOAK_RESET_PASSWORD_ENABLED` / `KEYCLOAK_VERIFY_EMAIL`.
+```
+Server-IHM/
+├── backend-IHM/            API REST + chat (PHP 8.2)
+├── frontend-IHM/           SPA React (Vite)
+├── keycloak/
+│   ├── realm-ihm.json      realm, clientes e políticas de senha
+│   ├── setup.sh            ajustes aplicados a cada subida
+│   └── themes/ihm/         tela de login e cadastro
+├── docker-compose.yml      ambiente completo
+├── docker-compose.dev.yml  sobreposição para desenvolvimento
+└── .env.example            modelo do .env
+```
+
+## Frontend
+
+React 18, React Router, `oidc-client-ts`, Jodit (editor), DOMPurify e lucide-react.
+
+```
+frontend-IHM/
+├── src/
+│   ├── App.jsx            rotas principais e temas
+│   ├── config.js          URLs da API, do chat e do login
+│   ├── auth/              fluxo OpenID Connect
+│   ├── backend/
+│   │   ├── http.js        cliente HTTP (envia o token)
+│   │   ├── session.js     preferências locais
+│   │   └── controler/     um arquivo api_*.js por chamada à API
+│   ├── paginas/           telas inteiras (home, login, callback, ler, escrever, edição, novo livro, publicação)
+│   ├── components/
+│   │   ├── render/        telas internas de /IHM (perfil, busca, livros, chat, feed, ajustes)
+│   │   └── ...            avatar, cardLivro, notificacao, bookForm, listaPosts etc.
+│   ├── hooks/             usePaginacao (scroll infinito)
+│   ├── utils/             sanitização, sons, socket do chat, iniciais, medalhas
+│   └── styles/theme.css   tokens de cor e estilos globais
+├── docker/                configuração do nginx (proxy e CSP)
+└── vite.config.js         proxy de desenvolvimento
+```
+
+| Rota | Tela |
+|---|---|
+| `/` | Página inicial pública |
+| `/login`, `/callback` | Entrada e retorno do provedor de identidade |
+| `/IHM/perfil` | Perfil, meus livros, favoritos e gêneros |
+| `/IHM/Busca`, `/IHM/Busca/user` | Pessoas e perfil de outra pessoa |
+| `/IHM/Livros` | Busca de livros |
+| `/IHM/Chat`, `/IHM/Feed`, `/IHM/Config` | Chat, feed e ajustes |
+| `/Ler/?id=` | Leitura de um livro |
+| `/novo-livro`, `/novaPubli` | Criação de livro e de publicação |
+
+Convenções:
+
+- Textos de interface ficam em um `.json` ao lado do componente, com as chaves `pt`, `en` e `es`.
+- O CSS é global: use nomes de classe específicos do componente.
+- `theme.css` define `span { display: flex }` e zera margens; declare `display` quando precisar de outro.
+- Listas longas usam `usePaginacao`.
 
 ## Backend (MVC + Services)
 
@@ -101,7 +223,37 @@ backend-IHM/
   - `422` erro de validação, com a mensagem exibida no formulário;
   - `429` excesso de tentativas.
 
-### Migrations
+## Autenticação: OpenID Connect
+
+O login usa **OpenID Connect** (camada de identidade sobre OAuth 2.0) e o Keycloak como provedor:
+
+- **SPA (`ihm-web`)**
+  - É um cliente público, sem segredo.
+  - Usa o fluxo *Authorization Code + PKCE (S256)* com `oidc-client-ts`.
+  - Os tokens ficam apenas no `sessionStorage` e são renovados pelo refresh token.
+- **API (`ihm-api`)**
+  - Atua como *resource server*: valida o access token de cada requisição (`Authorization: Bearer`).
+  - Verifica a assinatura RS256 pelas chaves do JWKS, além de `iss`, `aud = ihm-api`, `azp = ihm-web` e a expiração.
+  - No primeiro acesso cria o usuário local, ligado ao claim `sub`.
+- **Chat:** o WebSocket valida o mesmo access token na abertura da conexão e reconecta antes de ele expirar.
+- **Fica a cargo do Keycloak:**
+  - cadastro, senha (política mínima de 8 caracteres) e troca de senha (`kc_action=UPDATE_PASSWORD`);
+  - proteção contra força bruta: bloqueio temporário após 5 falhas;
+  - login com Google (provedor federado);
+  - logout único (SSO).
+- **Exclusão de conta**
+  - Exige login recente: o claim `auth_time` precisa ter no máximo 10 minutos. Caso contrário, o app pede a senha de novo (`max_age=0`).
+  - Depois disso, a conta é apagada no Keycloak, por uma conta de serviço via `client_credentials`, e todos os dados locais são removidos.
+  - Um access token emitido antes da exclusão não consegue recriar a conta.
+
+### Login com Google
+
+1. No Google Cloud Console, crie um *OAuth client ID* do tipo **Web application** com o redirect URI `http://localhost:3000/realms/ihm/broker/google/endpoint` (o Google não aceita IPs de rede local como redirect, então o login com Google funciona só por `localhost` ou por um domínio).
+2. No `.env`, defina `GOOGLE_LOGIN_ENABLED=true`, `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET`.
+
+> O realm (`keycloak/realm-ihm.json`) só é importado quando ainda não existe. O serviço `keycloak-setup` (script `keycloak/setup.sh`) roda a cada `docker compose up` e aplica ao realm existente o tema de login e os endereços de retorno. Outras mudanças depois da primeira subida: use o console do Keycloak, ou recrie o volume com `docker compose down -v` (isso apaga **todos** os dados).
+
+## Banco de dados e migrations
 
 O esquema do banco não vem mais de um arquivo `.sql`. Cada alteração é um arquivo em `backend-IHM/database/migrations/` que retorna uma `Migration` com os métodos `up()` e `down()`. Elas rodam automaticamente no boot do container; para desativar, use `RUN_MIGRATIONS=false`.
 
@@ -113,7 +265,7 @@ docker compose exec backend php bin/migrate.php rollback --step=1
 
 Para criar uma migration, adicione um arquivo novo com prefixo de data maior que o último (ex.: `2025_02_10_000001_add_coluna_x.php`). Nunca edite uma migration que já foi aplicada.
 
-### Dados de demonstração
+## Dados de demonstração
 
 Com `SEED_DEMO_DATA=true` (padrão do `.env.example`), a primeira subida popula a rede com dados **fictícios**:
 
@@ -121,23 +273,6 @@ Com `SEED_DEMO_DATA=true` (padrão do `.env.example`), a primeira subida popula 
 - 13 livros com capa, sinopse e capítulos (um deles é um rascunho privado);
 - publicações com enquetes e votos, comentários com respostas, curtidas, favoritos, seguidores e conversas no chat;
 - datas espalhadas pelos últimos dias, para o feed parecer vivo.
-
-Todas as contas usam a senha **`ihmdemo123`**. Entre com o usuário (ou com o e-mail `usuario@demo.ihm`):
-
-| Usuário | Nome | Perfil |
-|---|---|---|
-| `marina` | Marina Duarte | autora de fantasia, a conta com mais atividade |
-| `camila` | Camila Rocha | leitora que segue quase todo mundo |
-| `rafael` | Rafael Teixeira | poesia |
-| `lucas` | Lucas Almeida | suspense e mistério |
-| `beatriz` | Beatriz Nogueira | romance e drama |
-| `joao` | João Pedro Lima | ficção científica |
-| `thiago` | Thiago Martins | terror |
-| `ana` | Ana Clara Souza | crônicas |
-| `gabriel` | Gabriel Costa | infantojuvenil |
-| `helena` | Helena Prado | ensaios |
-| `isabela` | Isabela Freitas | leitora de poesia |
-| `pedro` | Pedro Henrique Alves | humor |
 
 O seeder só roda se ainda não houver contas `@demo.ihm`. Para rodar manualmente:
 
@@ -147,7 +282,9 @@ docker compose exec -u www-data backend php bin/seed.php
 
 Os dados ficam em `backend-IHM/database/seeders/demo-data.php` e as imagens em `database/seeders/assets/`. Em produção, use `SEED_DEMO_DATA=false`.
 
-### Rotas da API
+As contas e senhas estão em [Credenciais de teste](#credenciais-de-teste).
+
+## Rotas da API
 
 Todas as rotas exigem `Authorization: Bearer <access token>`, exceto as marcadas como públicas.
 
@@ -184,4 +321,57 @@ WebSocket: `ws://localhost:3000/ws?token=<access token>&for=<id do amigo>`. O cl
 
 ## Variáveis de ambiente
 
-Veja [.env.example](.env.example). Nenhum segredo fica no código. O arquivo `.env` não é versionado.
+Copie [.env.example](.env.example) para `.env`. O `.env` não é versionado.
+
+| Variável | Para que serve | Valor de exemplo |
+|---|---|---|
+| `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_ROOT_PASSWORD` | MySQL | ver [Serviços](#serviços) |
+| `KEYCLOAK_ADMIN_USER`, `KEYCLOAK_ADMIN_PASSWORD` | Administrador do Keycloak | `admin` / `admin-dev` |
+| `KEYCLOAK_DB_PASSWORD` | PostgreSQL do Keycloak | definido no modelo |
+| `KEYCLOAK_API_CLIENT_SECRET` | Segredo do cliente `ihm-api` | definido no modelo |
+| `GOOGLE_LOGIN_ENABLED`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Login com Google | desligado |
+| `WEB_PUBLIC_URL` | Endereço público do app | `http://localhost:3000` |
+| `CORS_ALLOWED_ORIGINS` | Origens extras que chamam a API | `http://localhost:3000` |
+| `SEED_DEMO_DATA` | Cria os dados de demonstração | `true` |
+| `APP_TIMEZONE`, `APP_DEBUG` | Fuso e erros detalhados | `America/Sao_Paulo` / `false` |
+| `WEB_PUBLISHED_PORT`, `API_PUBLISHED_PORT`, `KEYCLOAK_PUBLISHED_PORT`, `DB_PUBLISHED_PORT` | Trocar portas publicadas (opcional) | 3000 / 8080 / 8081 / 3306 |
+
+Se trocar as senhas depois da primeira subida, os volumes mantêm as antigas. Troque dentro do serviço ou recrie os volumes com `docker compose down -v`.
+
+## Problemas comuns
+
+| Sintoma | O que fazer |
+|---|---|
+| `defina ... no .env` ao subir | Falta o `.env`: `cp .env.example .env` |
+| Porta já em uso | Defina a variável `*_PUBLISHED_PORT` no `.env` (ao mudar a do app, ajuste `WEB_PUBLIC_URL`) |
+| Contas de teste não entram | Confira `SEED_DEMO_DATA=true` e os logs do backend; para rodar de novo, veja [Dados de demonstração](#dados-de-demonstração) |
+| Login indisponível logo após subir | O Keycloak ainda está iniciando: `docker compose ps` |
+| Conta bloqueada | 5 senhas erradas causam bloqueio temporário; aguarde ou desbloqueie no console do Keycloak |
+| Celular não abre o app | Mesma rede Wi-Fi e porta 3000 liberada no firewall |
+| Código novo não aparece | `docker compose up -d --build` e recarregue a página |
+
+## Verificações antes de enviar mudanças
+
+O repositório ainda não tem testes automatizados. No mínimo:
+
+```bash
+cd frontend-IHM && npm run build                          # o frontend compila
+docker compose up -d --build                              # tudo sobe
+docker compose exec backend php bin/migrate.php status    # migrations aplicadas
+```
+
+Depois confira manualmente: login, criar livro, publicar no feed e trocar mensagens.
+
+## Produção
+
+- Sirva tudo por **HTTPS**, com um proxy TLS na frente do serviço `frontend` (ele já encaminha API, chat e login e envia `X-Forwarded-*` ao Keycloak);
+  - `WEB_PUBLIC_URL=https://seu.dominio`;
+  - para fixar o domínio: `KC_HOSTNAME=https://seu.dominio` no Keycloak e `OIDC_TRUSTED_ISSUERS=https://seu.dominio/realms/ihm` no backend.
+- Para recuperar senha e verificar e-mail, configure SMTP no realm e ative `KEYCLOAK_RESET_PASSWORD_ENABLED` / `KEYCLOAK_VERIFY_EMAIL`.
+
+## Contribuição
+
+1. Crie uma branch a partir da `main`: `git checkout -b minha-feature`.
+2. Faça as mudanças e as verificações acima.
+3. Faça commit sem incluir `.env` ou outros segredos.
+4. Envie a branch e abra um pull request.
