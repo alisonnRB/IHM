@@ -1,14 +1,23 @@
 {
     "en": {
-        "seguir": "FOLLOW",
-        "seguindo": "FOLLOWING"
+        "seguir": "Follow",
+        "seguindo": "Following",
+        "seguidor": "follower",
+        "seguidores": "followers",
+        "voce": "You"
     },
     "pt": {
-        "seguir": "SEGUIR",
-        "seguindo": "SEGUINDO"
+        "seguir": "Seguir",
+        "seguindo": "Seguindo",
+        "seguidor": "seguidor",
+        "seguidores": "seguidores",
+        "voce": "Você"
     },
     "es": {
-        "seguir": "SEGUIR",
-        "seguindo": "SIGUIENTE"
+        "seguir": "Seguir",
+        "seguindo": "Siguiendo",
+        "seguidor": "seguidor",
+        "seguidores": "seguidores",
+        "voce": "Tú"
     }
 }

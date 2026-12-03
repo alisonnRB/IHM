@@ -1,3 +1,4 @@
+import { ChevronDown, SlidersHorizontal } from 'lucide-react';
 import React from 'react';
 import './livros.css';
 import { useState, useEffect, useRef, useCallback } from 'react';
@@ -261,7 +262,7 @@ export default function Livros() {
                 </span>
 
                 <div className='filtros'>
-                    <span id='title'><p onClick={() => { abreFilter() }}>{Uword.filtros} {Caracter ? <>&and;</> : <>&or;</>}</p></span>
+                    <span id='title'><p role='button' tabIndex={0} aria-expanded={Caracter} onClick={() => { abreFilter() }} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abreFilter(); } }}><SlidersHorizontal aria-hidden='true' size={16} />{Uword.filtros}<ChevronDown aria-hidden='true' size={16} style={{ transition: 'transform .2s', transform: Caracter ? 'rotate(180deg)' : 'none' }} /></p></span>
                     {open ? Filters() : null}
                 </div>
             </div>

@@ -1,118 +1,64 @@
-import React, { useEffect, useState, useRef } from 'react';
-import { useInView } from 'react-intersection-observer';
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { BookOpen, Plus } from 'lucide-react';
 import './meusLivros.css';
 
 import FloatBt from "../../../BtFloat/btFloat.jsx";
 import Livro from "../../../cardLivro/cardLivro.jsx";
 import Load from "../../../../components/loading/loading.jsx";
+import ListHead from '../listHead/listHead.jsx';
 
 import api from "../../../../backend/controler/api_meusLivros";
+import usePaginacao from '../../../../hooks/usePaginacao';
+import { getIdioma } from '../../../../backend/session';
 
 import words from './meusLivros.json';
 
+const POR_PAGINA = 18;
+
+/** Agrupa os cards em linhas de 3 (o layout de .linha já é responsivo). */
+export function emLinhas(lista, render) {
+    const linhas = [];
+    for (let i = 0; i < lista.length; i += 3) {
+        linhas.push(
+            <div className="linha" key={i}>
+                {lista.slice(i, i + 3).map((item, j) => <div className="coluna" key={item.id ?? i + j}>{render(item)}</div>)}
+            </div>
+        );
+    }
+    return linhas;
+}
+
 export default function MeusLivros() {
-    const [theme, setTheme] = useState('light');
-    const [livro, setLivro] = useState('');
-    const [Uword, setUword] = useState("en");
+    const Uword = words[getIdioma()] || words.en;
 
-    const [livros, setLivros] = useState([]);
-    const num = useRef(0);
-    const [ref, inView] = useInView();
+    const { itens: livros, carregando, fim, ref } = usePaginacao((offset) => api.enviar('i', offset), { tamanho: POR_PAGINA });
 
-    const [Loadi, setLoad] = useState(false);
-
-    let init = false;
-
-    const Busca = async () => {
-        if (Loadi || livro == 'nao') {
-            return;
-        }
-
-        setLoad(true);
-        const resposta = await api.enviar('i', num.current);
-        if (resposta.ok) {
-            setLivro(resposta.informacoes);
-            if (resposta.informacoes == 'nao') {
-                setLoad(false);
-                return;
-            } else {
-                setLivros((prevLivros) => [
-                    ...prevLivros,
-                    ...Object.values(resposta.informacoes),
-                ]);
-
-            }
-
-            num.current += 18;
-        }
-
-        setLoad(false);
-    }
-
-
-    const renderizarItens = () => {
-        const elementos = [];
-        let tempRow = [];
-        let count = 0;
-
-        for (let i = 0; i < livros.length; i++) {
-            count++;
-            tempRow.push(<div className="coluna" key={i}><Livro mine={true} info={livros[i]} /></div>);
-
-            if (count === 3 || i === livro.length - 1) {
-                count = 0;
-                elementos.push(<span className="linha" key={i}>{tempRow}</span>);
-                tempRow = [];
-            }
-        }
-
-        return elementos;
-    };
-
-
-    const select_idioma = () => {
-        let idi = localStorage.getItem('idioma');
-        if (!idi || (idi != "pt" && idi != "en" && idi != "es")) {
-            idi = "en";
-        }
-        let word = words[idi];
-        setUword(word);
-    }
-
-
-    useEffect(() => {
-        if (!init) {
-            Busca();
-        }
-
-        init = true;
-        select_idioma();
-        let a = localStorage.getItem('tema');
-        if (a) {
-            setTheme(a);
-        }
-    }, []);
-
-    useEffect(() => {
-        if (inView && !Loadi && livro == 'nao') {
-            Busca();
-        }
-    }, [inView, Loadi]);
+    const vazio = fim && !livros.length;
 
     return (
         <div className="boxCardMeusLivro">
-            <span id='titlePerfil' className={`${theme == 'light' ? null : 'dark'}`}>{Uword.title}</span>
+            <ListHead icon={BookOpen} title={Uword.title} subtitle={Uword.subtitulo} backLabel={Uword.voltar}>
+                <Link to='/novo-livro' className='btn primary'><Plus aria-hidden='true' />{Uword.novo}</Link>
+            </ListHead>
 
-
-            {renderizarItens()}
+            {vazio ? (
+                <div className='listEmpty'>
+                    <BookOpen aria-hidden='true' />
+                    <p>{Uword.vazio}</p>
+                    <Link to='/novo-livro' className='btn soft'><Plus aria-hidden='true' />{Uword.novo}</Link>
+                </div>
+            ) : (
+                <div className='listGrid'>
+                    {emLinhas(livros, (l) => <Livro mine={true} info={l} />)}
+                </div>
+            )}
 
             <div className='disparador' ref={ref}>
-                {livro == 'nao' ? <p id='notMore'>NÃO HÁ Novas publicações</p> : null}
-                {Loadi ? <Load /> : null}
+                {carregando ? <Load /> : null}
             </div>
 
             <FloatBt />
-            <div id="margem"></div>
         </div>
     );
 }

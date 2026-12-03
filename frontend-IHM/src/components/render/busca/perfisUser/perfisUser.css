@@ -399,3 +399,8 @@
         padding-bottom: 100px;
     }
 }
+/* Foto (ou iniciais) do perfil público */
+.boxNameUser .userAvatar {
+    --av-size: clamp(120px, 16vw, 200px) !important;
+    box-shadow: 0 0 0 5px var(--surface), 0 12px 28px rgba(16, 38, 43, 0.2);
+}

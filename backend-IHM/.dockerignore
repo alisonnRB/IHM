@@ -1,0 +1,7 @@
+vendor
+storage
+.env
+.env.*
+*.log
+*.pid
+.git

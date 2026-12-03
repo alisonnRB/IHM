@@ -1,11 +1,14 @@
 {
     "en": {
-        "place": "Write a comment..."
+        "place": "Write a comment...",
+        "enviar": "Send"
     },
     "pt": {
-        "place": "Escreva um comentário..."
+        "place": "Escreva um comentário...",
+        "enviar": "Enviar"
     },
     "es": {
-        "place": "Escribir un comentario..."
+        "place": "Escribir un comentario...",
+        "enviar": "Enviar"
     }
 }

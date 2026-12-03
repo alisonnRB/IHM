@@ -1,65 +1,52 @@
 import React from 'react';
 import './optionPage.css';
-import { Link } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 
 import { useState, useEffect, useRef } from 'react';
-
-
-import perfil from '../../imgs/perfil.png';
-import livros from '../../imgs/livros.png';
-import chat from '../../imgs/chat.png';
-import feed from '../../imgs/feed.png';
-import config from '../../imgs/config.png';
-import pessoas from '../../imgs/pessoas.png';
-
-import perfilD from '../../imgs/perfil-dark.png';
-import livrosD from '../../imgs/livro-dark.png';
-import chatD from '../../imgs/chat-dark.png';
-import feedD from '../../imgs/feed-dark.png';
-import configD from '../../imgs/config-dark.png';
-import pessoasD from '../../imgs/busca-dark.png';
+import { UserRound, Users, BookOpen, MessagesSquare, Newspaper, Settings } from 'lucide-react';
 
 import api from '../../backend/controler/api_AllMSG';
+import { getIdioma } from '../../backend/session';
 
 import audioSrc from '../../sounds/notificacao.mp3';
+import { tocar } from '../../utils/som';
+
+const LABELS = {
+  pt: { perfil: 'Perfil', busca: 'Pessoas', livros: 'Livros', chat: 'Chat', feed: 'Feed', config: 'Ajustes' },
+  en: { perfil: 'Profile', busca: 'People', livros: 'Books', chat: 'Chat', feed: 'Feed', config: 'Settings' },
+  es: { perfil: 'Perfil', busca: 'Personas', livros: 'Libros', chat: 'Chat', feed: 'Feed', config: 'Ajustes' },
+};
+
+const ITENS = [
+  { key: 'perfil', to: '/IHM/perfil', Icon: UserRound },
+  { key: 'busca', to: '/IHM/Busca', Icon: Users },
+  { key: 'livros', to: '/IHM/Livros', Icon: BookOpen },
+  { key: 'chat', to: '/IHM/Chat', Icon: MessagesSquare },
+  { key: 'feed', to: '/IHM/Feed', Icon: Newspaper },
+  { key: 'config', to: '/IHM/Config', Icon: Settings },
+];
 
 function Barraop() {
 
-  const [audio] = useState(new Audio(audioSrc));
+  const [audio] = useState(() => new Audio(audioSrc));
   const init = useRef(0);
   const [select, setSelect] = useState(false);
   const [num, setNum] = useState(0);
-  const [theme, setTheme] = useState('light');
-
+  const labels = LABELS[getIdioma()];
 
   useEffect(() => {
     if (num > 0 && init.current > 5) {
-      audio.play();
+      tocar(audio);
     }
   }, [num])
 
   useEffect(() => {
-    if (!select) {
-      Busca();
+    if (select) {
+      return undefined;
     }
-    let a = localStorage.getItem('tema');
-    if (a) {
-      setTheme(a);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!select) {
-      const timeoutId = setTimeout(() => {
-        Busca();
-        if (select) {
-          setNum(0);
-        }
-      }, 30000);
-
-      return () => clearTimeout(timeoutId);
-    }
-
+    // Contador de mensagens não lidas, atualizado a cada 30 s fora do chat
+    const intervalId = setInterval(Busca, 30000);
+    return () => clearInterval(intervalId);
   }, [select]);
 
   useEffect(() => {
@@ -73,56 +60,31 @@ function Barraop() {
   const Busca = async () => {
     const resposta = await api.enviar();
     if (resposta.ok) {
-      if (resposta.informacoes.Num > 99) {
-        setNum('99+');
-      } else {
-        setNum(resposta.informacoes.Num);
-      }
+      setNum(resposta.informacoes.Num > 99 ? '99+' : resposta.informacoes.Num);
     }
     init.current += 1;
   }
 
   return (
-    //TODO a tag LINK faz o redirecionamento para as rotas de acord com os clicks
-    <div id='barra'>
-      <Link to='/IHM/perfil'>
-        <div className='optionP' onClick={() => { setSelect(false) }}>
-          <img src={theme == 'light' ? perfil : perfilD} alt="" />
-        </div>
-      </Link>
-
-      <Link to='/IHM/Busca'>
-        <div className='optionP' onClick={() => { setSelect(false) }}>
-          <img id='pes' src={theme == 'light' ? pessoas : pessoasD} alt="" />
-        </div>
-      </Link>
-
-      <Link to='/IHM/Livros'>
-        <div className='optionP' onClick={() => { setSelect(false) }}>
-          <img src={theme == 'light' ? livros : livrosD} />
-        </div>
-      </Link>
-
-      <Link to='/IHM/Chat'>
-        <div className='optionP' onClick={() => { setSelect(true) }}>
-          <img id='ch' src={theme == 'light' ? chat : chatD} alt="" />
-          <div className={`msg-new ${num == 0 ? 'not' : null}`} style={num < 10 ? { fontSize: '1.2em' } : null}>{num != 0 ? num : null}</div>
-        </div>
-      </Link>
-
-      <Link to='/IHM/Feed'>
-        <div className='optionP' onClick={() => { setSelect(false) }}>
-          <img src={theme == 'light' ? feed : feedD} alt="" />
-        </div>
-      </Link>
-
-      <Link to='/IHM/Config'>
-        <div className='optionP' onClick={() => { setSelect(false) }}>
-          <img src={theme == 'light' ? config : configD} alt="" />
-        </div>
-      </Link>
-
-    </div>
+    <nav id='barra' aria-label='Navegação principal'>
+      {ITENS.map(({ key, to, Icon }) => (
+        <NavLink
+          key={key}
+          to={to}
+          end={key !== 'perfil' && key !== 'busca'}
+          className={({ isActive }) => `optionP${isActive ? ' ativo' : ''}`}
+          onClick={() => { setSelect(key === 'chat') }}
+          aria-label={labels[key]}
+          title={labels[key]}
+        >
+          <span className='optionIcon'>
+            <Icon aria-hidden='true' strokeWidth={1.9} />
+            {key === 'chat' && num != 0 ? <span className='msg-new'>{num}</span> : null}
+          </span>
+          <span className='optionLabel'>{labels[key]}</span>
+        </NavLink>
+      ))}
+    </nav>
   );
 }
 

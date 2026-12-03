@@ -20,7 +20,8 @@ import Caixa_livros from './caixa_livro/caixa_livro.jsx';
 import Caixa_publi from './caixa_publi/caixa_publi.jsx';
 
 import words from './perfisUser.json';
-import noF from '../../../../imgs/perfil.png';
+import Avatar from '../../../avatar/avatar.jsx';
+import { perfilUrl } from '../../../../config';
 
 export default function User() {
     const [select, setSelect] = useState(false);
@@ -106,7 +107,7 @@ export default function User() {
             }
             setName(infos.nome);
             if (infos.fotoPerfil) {
-                setPerfil("https://server-ihm.onrender.com/imagens/" + infos.fotoPerfil);
+                setPerfil(perfilUrl(infos.fotoPerfil));
             }
 
         }
@@ -151,9 +152,6 @@ export default function User() {
     }, [seguidores]);
 
 
-    const mostraGender = (index) => {
-        return generos[parseInt(listF[index]) + 1] ? generos[parseInt(listF[index]) + 1] : '...';
-    }
 
 
 
@@ -162,7 +160,7 @@ export default function User() {
         <div className='perfilpagep'>
 
             <section className='boxNameUser'>
-                <img id='fotoPerfilUser' src={Perfil} onError={(e) => { e.target.src = noF; }} style={Perfil !== '' ? { backgroundColor: 'transparent', backgroundImage: 'none' } : null} />
+                <Avatar src={Perfil} nome={name} size={200} className='userAvatar' />
                 <div id='medalhasBox'>
                     <div id='nomeUser'>
                         <p>{`@${name}`}</p>
@@ -180,20 +178,13 @@ export default function User() {
                     <p id='titleGen'>{Uword.generos}</p>
                 </span>
                 <div className='favGen'>
-                    <span>
-                        <div className='boxGen'>{mostraGender(0)}</div>
-                        <div className='boxGen'>{mostraGender(1)}</div>
-                    </span>
-                    <span>
-                        <div className='boxGen'>{mostraGender(2)}</div>
-                        <div className='boxGen'>{mostraGender(3)}</div>
-                        <div className='boxGen'>{mostraGender(4)}</div>
-                    </span>
-                    <span>
-                        <div className='boxGen'>{mostraGender(5)}</div>
-                        <div className='boxGen'>{mostraGender(6)}</div>
-                    </span>
-                </div>
+          {/* Só os gêneros escolhidos (antes eram 7 espaços fixos com "...") */}
+          <span className='favGenList'>
+            {listF.map((g) => generos[parseInt(g) + 1]).filter(Boolean).map((nome) => (
+              <div key={nome} className='boxGen'>{nome}</div>
+            ))}
+          </span>
+        </div>
             </section>
 
             <span className='btPB'>
@@ -201,7 +192,7 @@ export default function User() {
                 <p onClick={() => { setSelect(true) }} className={`btL ${select ? 'sets' : null}`}>PUBLICAÇÕES</p>
             </span>
 
-            {!select ? <Caixa_livros idUser={idUser} /> : <Caixa_publi idUser={idUser} />}
+            {!select ? <Caixa_livros idUser={idUser} Uword={Uword} /> : <Caixa_publi idUser={idUser} Uword={Uword} />}
 
             <FloatBt />
         </div>

@@ -1,143 +1,83 @@
-import React from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { Check } from "lucide-react";
 import './seleciona.css';
-
-import { useState } from "react";
-import { useEffect } from "react";
 
 import api from '../../backend/controler/api_gender';
 
-export default function SelecionaGeneros(props) {
-    const [theme, setTheme] = useState('light');
-    const [genero, setgenero] = useState('...');
-    const [selecionados, setSelecionado] = useState({
-        0: false,
-        1: false,
-        2: false,
-        3: false,
-        4: false,
-        5: false,
-        6: false,
-        7: false,
-        8: false,
-        9: false,
-        10: false,
-        11: false,
-        12: false,
-        13: false,
-        14: false,
-        15: false,
-        16: false,
-
-    });
-    const [limit, setLimit] = useState(0);
-
-    const Busca = async () => {
-        const resposta = await api.enviar();
-        if (resposta.ok == true) {
-            setgenero(resposta.informacoes);
-        }
-
-    };
-
-
+/**
+ * Grade de gêneros para marcar/desmarcar (até `Limit`).
+ * Props:
+ *  - generos: índices (base 0) já escolhidos;
+ *  - setSelecao(obj): recebe { 0: bool, 1: bool, ... } a cada mudança;
+ *  - setConta(n): recebe quantos estão marcados.
+ */
+export default function SelecionaGeneros({ Limit = 7, generos, setSelecao, setConta }) {
+    const [lista, setLista] = useState([]);
+    const [marcados, setMarcados] = useState(() => new Set());
 
     useEffect(() => {
-        if (props.generos) {
-            for(let i = 0; i<props.generos.length; i++){
-                selecao(props.generos[i]);
-            }
-            setLimit(props.generos.length);
-            props.setConta(props.generos.length);
-            
-        }
-      }, [props.generos]);
-
-
-    useEffect(() => {
-        Busca();
-        let a = localStorage.getItem('tema');
-        if(a){
-            setTheme(a);
-        }
+        let vivo = true;
+        api.enviar().then((r) => {
+            if (!vivo || !r.ok || !r.informacoes || typeof r.informacoes !== 'object') return;
+            const itens = Object.entries(r.informacoes)
+                .map(([k, nome]) => ({ i: Number(k) - 1, nome: String(nome) }))
+                .filter((g) => Number.isInteger(g.i) && g.i >= 0)
+                .sort((a, b) => a.i - b.i);
+            setLista(itens);
+        });
+        return () => { vivo = false; };
     }, []);
 
-    function selecao(index) {
-        if (limit < props.Limit) {
-            marcador(index, true);
-        } else {
-            marcador(index, false);
+    // Seleção inicial vinda de fora (ex.: gêneros já salvos no perfil)
+    useEffect(() => {
+        if (Array.isArray(generos)) {
+            setMarcados(new Set(generos.map(Number).filter((n) => Number.isInteger(n) && n >= 0).slice(0, Limit)));
         }
-    }
-    function marcador(index, livre) {
-        if (livre == true) {
-            if (selecionados[index] == false) {
-                setLimit(limit + 1);
-                props.setConta(limit + 1);
-                setSelecionado((prevState) => ({
-                    ...prevState,
-                    [index]: true
-                }));
-                props.setSelecao((prevState) => ({
-                    ...prevState,
-                    [index]: true
-                }));
-            }
-        }
-        if (selecionados[index] == true) {
-            setLimit(limit - 1);
-            props.setConta(limit - 1);
-            setSelecionado((prevState) => ({
-                ...prevState,
-                [index]: false
-            }));
-            props.setSelecao((prevState) => ({
-                ...prevState,
-                [index]: false
-            }));
-        }
-    }
+    }, [generos, Limit]);
 
-    const gen = document.getElementsByClassName('gender');
-    for (let i = 0; i < gen.length; i++) {
-        gen[i].style.backgroundColor = selecionados[i] ? theme == 'light' ? '#3392a6' : '#00414A'  : '';
-        gen[i].style.color = selecionados[i] ? 'white' : '';
-    }
+    // Mantém o formulário pai em dia
+    useEffect(() => {
+        const total = Math.max(17, lista.length);
+        const obj = {};
+        for (let i = 0; i < total; i++) obj[i] = marcados.has(i);
+        setSelecao?.(obj);
+        setConta?.(marcados.size);
+    }, [marcados, lista.length, setSelecao, setConta]);
 
+    const cheio = marcados.size >= Limit;
+
+    const alternar = (i) => {
+        setMarcados((antes) => {
+            const novo = new Set(antes);
+            if (novo.has(i)) novo.delete(i);
+            else if (novo.size < Limit) novo.add(i);
+            return novo;
+        });
+    };
+
+    const carregando = useMemo(() => lista.length === 0, [lista]);
 
     return (
-        <>
-            <span>
-                <div className='gender' onClick={() => selecao(0)} >{genero[1]}</div>
-                <div className='gender' onClick={() => selecao(1)}>{genero[2]}</div>
-            </span>
-            <span>
-                <div className='gender' onClick={() => selecao(2)}>{genero[3]}</div>
-                <div className='gender' onClick={() => selecao(3)}>{genero[4]}</div>
-                <div className='gender' onClick={() => selecao(4)}>{genero[5]}</div>
-            </span>
-            <span>
-                <div className='gender' onClick={() => selecao(5)}>{genero[6]}</div>
-                <div className='gender' onClick={() => selecao(6)}>{genero[7]}</div>
-            </span>
-            <span>
-                <div className='gender' onClick={() => selecao(7)}>{genero[8]}</div>
-                <div className='gender' onClick={() => selecao(8)}>{genero[9]}</div>
-                <div className='gender' onClick={() => selecao(9)}>{genero[10]}</div>
-            </span>
-            <span>
-                <div className='gender' onClick={() => selecao(10)}>{genero[11]}</div>
-                <div className='gender' onClick={() => selecao(11)}>{genero[12]}</div>
-            </span>
-            <span>
-                <div className='gender' onClick={() => selecao(12)}>{genero[13]}</div>
-                <div className='gender' onClick={() => selecao(13)}>{genero[14]}</div>
-                <div className='gender' onClick={() => selecao(14)}>{genero[15]}</div>
-            </span>
-            <span>
-                <div className='gender' onClick={() => selecao(15)}>{genero[16]}</div>
-                <div className='gender' onClick={() => selecao(16)}>{genero[17]}</div>
-            </span>
-        </>
-
+        <div className={`genreGrid ${carregando ? 'loading' : ''}`} role='group'>
+            {carregando
+                ? Array.from({ length: 12 }, (_, k) => <span key={k} className='genreOpt skeleton' aria-hidden='true' />)
+                : lista.map(({ i, nome }, k) => {
+                    const on = marcados.has(i);
+                    return (
+                        <button
+                            key={i}
+                            type='button'
+                            className={`genreOpt ${on ? 'on' : ''}`}
+                            aria-pressed={on}
+                            disabled={!on && cheio}
+                            onClick={() => alternar(i)}
+                            style={{ '--k': k }}
+                        >
+                            <span className='genreOpt__check' aria-hidden='true'><Check /></span>
+                            <span className='genreOpt__name'>{nome.toLowerCase()}</span>
+                        </button>
+                    );
+                })}
+        </div>
     );
 }

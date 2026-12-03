@@ -1,34 +1,54 @@
-import React, { useState, useEffect } from 'react';
+import React, { lazy, Suspense, useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import Home from './paginas/home/home.jsx';
-import Login from './paginas/autenticar/index.jsx';
-import Homepage from './paginas/homepage/homePage.jsx';
-import NovoLivro from './paginas/novoLivro/novoLivro.jsx';
-import Escrever from './paginas/escrever/escrever.jsx';
-import Edicao from './paginas/edicao/edicao.jsx';
-import Ler from './paginas/ler/ler.jsx';
-import Publi from './paginas/novaPubli/novaPubli.jsx';
-import PrivateRoute from './privateRoute';
+import PrivateRoute from './privateRoute.jsx';
+
+// Cada página vira um chunk separado (o editor de texto só carrega onde é usado)
+const Home = lazy(() => import('./paginas/home/home.jsx'));
+const Login = lazy(() => import('./paginas/autenticar/index.jsx'));
+const Homepage = lazy(() => import('./paginas/homepage/homePage.jsx'));
+const NovoLivro = lazy(() => import('./paginas/novoLivro/novoLivro.jsx'));
+const Escrever = lazy(() => import('./paginas/escrever/escrever.jsx'));
+const Edicao = lazy(() => import('./paginas/edicao/edicao.jsx'));
+const Ler = lazy(() => import('./paginas/ler/ler.jsx'));
+const Publi = lazy(() => import('./paginas/novaPubli/novaPubli.jsx'));
+const Callback = lazy(() => import('./paginas/callback/callback.jsx'));
 import './App.css';
+import './styles/theme.css';
 
 const themes = {
    dark: {
-      '--header-bg': '#041114',
-      '--background': '#191F27',
+      // Tokens do visual atualizado (veja styles/theme.css)
+      '--surface': '#14212A',
+      '--surface-2': '#1A2B35',
+      '--text': '#E7F1F3',
+      '--muted': '#93A9AF',
+      '--line': 'rgba(183, 207, 211, 0.12)',
+      '--brand-600': '#3FA9B8',
+      '--brand-700': '#2B8C9B',
+      '--brand-soft': 'rgba(63, 169, 184, 0.16)',
+      '--nav-icon': '#8FA9AE',
+      '--nav-hover': 'rgba(183, 207, 211, 0.08)',
+      '--nav-active': '#7FD3DF',
+      '--nav-active-bg': 'rgba(63, 169, 184, 0.16)',
+      '--tab-bg': '#0B2328',
+      '--danger': '#F0525C',
+      '--card-shadow': '0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25)',
+      '--header-bg': '#0B2328',
+      '--background': '#0F1A20',
       '--caixa-name': '#FFFFFF',
-      '--barra': '#010809',
+      '--barra': '#0B151A',
       '--genero': '#00414A',
       '--letra-p': '#000000',
       '--letra-g': '#FFFFFF',
       '--letra': '#FFFFFF',
-      '--caixafeed': '#000000',
+      '--caixafeed': '#14212A',
       '--enquetevazio': '#FFFFFF',
-      '--chat-bg': '#023034',
+      '--chat-bg': '#0F1A20',
       '--shadow-contato': '#00647E',
       '--info-contato': '#00414A',
       '--balao-envia-msg': '#FFFFFF',
       '--envia-msg': '#000000',
-      '--barra-busca': '#131314',
+      '--barra-busca': '#14212A',
       '--balão-filtro': '#1B2532',
       '--selecionar-filtro': '#01181B',
       '--escreve-book-bg': '#051012',
@@ -57,11 +77,11 @@ const themes = {
       '--shadow-select': 'transparent',
       '--shadow-feed': "transparent",
       '--shadow-card': '#2e313677',
-      '--card-livro': '#2E3136',
-      '--fundo-barra-cap': '#010809',
+      '--card-livro': '#1A2B35',
+      '--fundo-barra-cap': '#0B151A',
       '--apagar-cap': '#fff',
       '--borda': '#fff',
-      '--header-publi': '#041114',
+      '--header-publi': '#0B2328',
       '--fundo-msg': '#000000',
       '--FY': '#13505C',
       '--letra-FY': '#fff',
@@ -70,21 +90,36 @@ const themes = {
    },
    light: {
       '--header-bg': '#B7CFD3',
+      '--surface': '#FFFFFF',
+      '--surface-2': '#F3F8F9',
+      '--text': '#10262B',
+      '--muted': '#5E767C',
+      '--line': 'rgba(19, 80, 92, 0.12)',
+      '--brand-600': '#0B6E7D',
+      '--brand-700': '#13505C',
+      '--brand-soft': 'rgba(11, 110, 125, 0.10)',
+      '--nav-icon': '#4F6F76',
+      '--nav-hover': 'rgba(11, 110, 125, 0.07)',
+      '--nav-active': '#0B6E7D',
+      '--nav-active-bg': 'rgba(11, 110, 125, 0.12)',
+      '--tab-bg': '#B7CFD3',
+      '--danger': '#E5484D',
+      '--card-shadow': '0 1px 2px rgba(16, 38, 43, 0.06), 0 8px 24px rgba(16, 38, 43, 0.07)',
       '--background': '#FFFFFF',
       '--caixa-name': '#000000',
-      '--barra': '#EEF7FF',
+      '--barra': '#F6FAFB',
       '--genero': '#74ABBB',
       '--letra-p': '#FFFFFF',
       '--letra-g': '#3392a6',
       '--letra': '#000000',
-      '--caixafeed': '#EBF8FF',
+      '--caixafeed': '#FFFFFF',
       '--enquetevazio': '#000000',
-      '--chat-bg': '#7EA7AB',
+      '--chat-bg': '#EEF4F5',
       '--shadow-contato': '#3CDBB4',
       '--info-contato': '#5CA5B2',
       '--balao-envia-msg': '#022F39',
       '--envia-msg': '#FFFFFF',
-      '--barra-busca': '#F0F8FF',
+      '--barra-busca': '#FFFFFF',
       '--balão-filtro': '#F0F8FF',
       '--selecionar-filtro': '#CFFBFF',
       '--escreve-book-bg': '#FFFFFF',
@@ -102,7 +137,7 @@ const themes = {
       '--box-publi-livro': '#FFFFFF',
       '--botão-config': '#EBECF0',
       '--sair-conta': '#5CA5B2',
-      '--exclui-conta': '#FF7070',
+      '--exclui-conta': '#E5484D',
       '--exclui-conta-hover': '#ff7070c4',
       '--slideCor1': '#BACFD2',
       '--slideCor2': '#7eaeb8',
@@ -111,7 +146,7 @@ const themes = {
       '--shadow-search': '#BACFD2',
       '--shadow-select': '#BACFD2',
       '--shadow-card': '#2e313677',
-      '--card-livro': '#f5f5f5',
+      '--card-livro': '#FFFFFF',
       '--shadow-feed': "#d0e0e9c8",
       '--fundo-barra-cap': "#F5F5F5",
       '--apagar-cap': '#087F97',
@@ -137,10 +172,15 @@ function App() {
    const applyTheme = () => {
 
       const selectedTheme = themes[theme];
+      if (!selectedTheme) {
+         return;
+      }
 
       Object.entries(selectedTheme).forEach(([property, value]) => {
          document.documentElement.style.setProperty(property, value);
       });
+      // Permite ao CSS ajustar detalhes por tema: [data-theme='dark'] ...
+      document.documentElement.dataset.theme = theme;
    };
 
    useEffect(() => {
@@ -155,9 +195,11 @@ function App() {
 
    return (
       <Router>
+         <Suspense fallback={null}>
          <Routes>
-            <Route exact path='*' element={<Home />} />
+            <Route path='*' element={<Home />} />
             <Route path="/login" element={<Login />} />
+            <Route path="/callback" element={<Callback />} />
             <Route path="/IHM/perfil/MeusLivros/escreva/editar/" element={<PrivateRoute><Edicao /></PrivateRoute>} />
             <Route path="/Ler/" element={<PrivateRoute><Ler /></PrivateRoute>} />
             <Route path="/IHM/*" element={<PrivateRoute><Homepage /></PrivateRoute>} />
@@ -165,6 +207,7 @@ function App() {
             <Route path="/novaPubli" element={<PrivateRoute><Publi /></PrivateRoute>} />
             <Route path="/IHM/Perfil/MeusLivros/escreva/" element={<PrivateRoute><Escrever /></PrivateRoute>} />
          </Routes>
+         </Suspense>
       </Router>
    );
 }

@@ -1,145 +1,182 @@
-#box {
-    height: 100vh;
-    max-height: 100vh;
-    width: 100vw;
+/* Entrada (login / cadastro): cartão central sobre o fundo suave da marca */
+
+.authPage {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
+    min-height: 100dvh;
+    padding: 24px 16px;
+    box-sizing: border-box;
     overflow: hidden;
-
-    background-color: #E5EDEF;
+    background:
+        radial-gradient(48rem 30rem at 12% 8%, rgba(11, 110, 125, 0.16), transparent 70%),
+        radial-gradient(40rem 28rem at 92% 96%, rgba(11, 110, 125, 0.14), transparent 70%),
+        linear-gradient(160deg, #F4F8F9 0%, #EAF1F3 100%);
+    font-family: var(--font-ui);
+    color: var(--text);
 }
 
-.content-log {
-    background-color: transparent;
+[data-theme='dark'] .authPage {
+    background:
+        radial-gradient(48rem 30rem at 12% 8%, rgba(31, 151, 168, 0.18), transparent 70%),
+        radial-gradient(40rem 28rem at 92% 96%, rgba(31, 151, 168, 0.12), transparent 70%),
+        var(--background);
 }
 
-.card-log {
-    height: 95vh;
-    width: 35vw;
-    display: block;
-    border-radius: 10px;
-    background-color: #EBEBEB;
-    box-shadow: 0px 0px 20px 0px rgba(87, 91, 92, 0.397);
-}
-
-.invisible-log {
-    height: 10px;
-    width: 10px;
-}
-
-#head-log {
-    display: flex;
-    justify-content: end;
-    height: 13%;
-    gap: 32%;
-}
-
-#head-log img:first-child {
+.authCard {
     position: relative;
-    margin-top: 10px;
-    bottom: 35px;
-    height: 105px;
-    width: 105px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: min(420px, 100%);
+    padding: 36px 32px 32px;
+    box-sizing: border-box;
+    border-radius: 24px;
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: 0 2px 6px rgba(16, 38, 43, 0.05), 0 24px 60px rgba(16, 38, 43, 0.12);
+    text-align: center;
+    animation: authRise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-#head-log img:last-child {
+@keyframes authRise {
+    from { opacity: 0; transform: translateY(14px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+}
+
+.authCard__close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--muted);
     cursor: pointer;
-    height: 25px;
-    width: 25px;
+    transition: background-color 0.18s ease, color 0.18s ease;
 }
 
-#bt-log {
-    height: 10%;
-    width: 100%;
-    margin-bottom: 5%;
+.authCard__close:hover {
+    background-color: var(--brand-soft);
+    color: var(--text);
 }
 
-#bt-log .bt-log {
-    background-color: transparent;
-    width: 50%;
-    padding-top: 6px;
-    color: #A6A6A6;
-    cursor: pointer;
-    font-weight: bold;
-    font-size: 1.3em;
+.authCard__close svg {
+    width: 20px;
+    height: 20px;
 }
 
-.bt-log.this {
-    border-top: solid 4px #00647E;
-    color: #00414A !important;
-    padding-top: 0;
-}
-
-#cotente-form-log {
-    height: 75%;
+.authCard__brand {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 30px;
-    padding-top: 0;
+    gap: 6px;
+    margin-bottom: 18px;
 }
 
-#cotente-form-log .form {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
+.authCard__brand img {
+    width: 60px;
+    height: auto;
+    filter: drop-shadow(0 6px 14px rgba(11, 110, 125, 0.22));
 }
 
-@media (max-width:992px) and (orientation: portrait) {
-    #cotente-form-log {
-        padding: 0;
-        padding-top: 0;
+.authCard__brand span {
+    font-size: 0.95rem;
+    font-weight: 800;
+    letter-spacing: 0.32em;
+    text-indent: 0.32em;
+    color: var(--brand-700);
+}
+
+[data-theme='dark'] .authCard__brand span {
+    color: var(--nav-active);
+}
+
+.authCard__title {
+    margin: 0;
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.authCard__subtitle {
+    margin: 6px 0 22px;
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+
+/* Abas em controle segmentado; a "pílula" desliza entre elas */
+.authTabs {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-bottom: 20px;
+    padding: 4px;
+    border-radius: 999px;
+    background-color: var(--surface-2);
+    border: 1px solid var(--line);
+}
+
+.authTabs__thumb {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc(50% - 4px);
+    border-radius: 999px;
+    background-color: var(--surface);
+    box-shadow: 0 1px 3px rgba(16, 38, 43, 0.12);
+    transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.authTabs.second .authTabs__thumb {
+    transform: translateX(100%);
+}
+
+.authTabs button {
+    position: relative;
+    z-index: 1;
+    height: 40px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.authTabs button:hover {
+    color: var(--text);
+}
+
+.authTabs button.on {
+    color: var(--brand-700);
+}
+
+[data-theme='dark'] .authTabs button.on {
+    color: var(--nav-active);
+}
+
+@media (max-width: 480px) {
+    .authCard {
+        padding: 32px 20px 24px;
+        border-radius: 20px;
     }
 }
 
-@media (max-width: 1200px) and (orientation: landscape) {
-    #head-log img:first-child {
-        display: none;
+@media (prefers-reduced-motion: reduce) {
+    .authCard,
+    .authTabs__thumb {
+        animation: none;
+        transition: none;
     }
-
-    #head-log {
-        height: 50px;
-    }
-}
-
-@media (max-width: 577px) and (orientation: landscape) {
-    #box {
-        height: 180vh;
-        max-height: 180vh;
-        width: 100vw;
-    }
-
-    .card-log {
-        height: 190vh;
-        width: 100vw;
-    }
-}
-
-@media (min-width: 577px) and (max-width:992px) and (orientation: landscape) {
-    #box {
-        height: 160vh;
-        max-height: 160vh;
-        width: 100vw;
-    }
-
-    .card-log {
-        height: 160vh;
-        width: 100vw;
-    }
-
-}
-
-@media (min-width:992px) and (max-width:1200px) and (orientation: landscape) {
-    #box {
-        height: 1200px;
-        max-height: 1200px;
-        width: 100vw;
-    }
-
-    .card-log {
-        height: 1200px;
-        width: 100vw;
-    }
-
 }

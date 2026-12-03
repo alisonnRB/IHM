@@ -1,134 +1,111 @@
-import React from "react";
-import { useState, useEffect, useRef, useCallback } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useInView } from 'react-intersection-observer';
+import { Search, X, Users, UserX } from 'lucide-react';
 import './busca.css';
 
 import api from '../../../backend/controler/api_Usuarios';
-
+import { getIdioma } from '../../../backend/session';
 import CardPessoa from "./cardPessoa/cardPessoa.jsx";
-import Load from "../../loading/loading.jsx";
 
 import words from './busca.json';
 
+const POR_PAGINA = 20;
+
+/** Busca de pessoas: digite para filtrar; a lista carrega mais ao rolar. */
 export default function Busca() {
-    const num = useRef(0);
-    const [ref, inView] = useInView();
-    const [Loadi, setLoad] = useState(false);
-    const [usersList, setUsersList] = useState([]);
-    const [control, setControl] = useState(false);
+    const Uword = words[getIdioma()] || words.en;
 
+    const [texto, setTexto] = useState('');
+    const [termo, setTermo] = useState('');
+    const [pessoas, setPessoas] = useState([]);
+    const [fim, setFim] = useState(false);
+    const [carregando, setCarregando] = useState(true);
 
-    const [theme, setTheme] = useState('light');
-    const [pesquisa, setPesquisa] = useState('');
+    const offset = useRef(0);
+    const pedido = useRef(0);
+    const inputRef = useRef(null);
+    const [ref, inView] = useInView({ rootMargin: '200px' });
 
-    const [users, setUsers] = useState('');
+    // Espera o usuário parar de digitar
+    useEffect(() => {
+        const t = setTimeout(() => setTermo(texto.trim()), 300);
+        return () => clearTimeout(t);
+    }, [texto]);
 
-    const [Uword, setUword] = useState("en");
+    const carregar = useCallback(async (reiniciar) => {
+        const meu = ++pedido.current;
+        if (reiniciar) offset.current = 0;
+        setCarregando(true);
+        const r = await api.enviar(termo, offset.current);
+        if (meu !== pedido.current) return; // resposta de uma busca antiga
+        const lista = r.ok && r.informacoes && typeof r.informacoes === 'object' ? Object.values(r.informacoes) : [];
+        setPessoas((antes) => {
+            const base = reiniciar ? [] : antes;
+            return [...base, ...lista.filter((p) => !base.some((b) => b.id === p.id))];
+        });
+        offset.current += POR_PAGINA;
+        setFim(lista.length < POR_PAGINA);
+        setCarregando(false);
+    }, [termo]);
 
-    const select_idioma = () => {
-        let idi = localStorage.getItem('idioma');
-        if (!idi || (idi != "pt" && idi != "en" && idi != "es")) {
-            idi = "en";
-        }
-        let word = words[idi];
-        setUword(word);
-    }
-
-    const Busca = async () => {
-        if (Loadi || users == 'nao' || (users == 'naoM' && num.current != 0)) {
-            return;
-        }
-
-        setLoad(true);
-
-        const resposta = await api.enviar(pesquisa, num.current);
-        if (resposta.ok) {
-            setUsers(resposta.informacoes);
-            if (resposta.informacoes == 'naoM') {
-                setLoad(false);
-                return;
-            }
-
-            setUsersList((prevPublicacoes) => [
-                ...prevPublicacoes,
-                ...Object.values(resposta.informacoes),
-            ]);
-
-            num.current += 20;
-        }
-
-
-        setLoad(false);
-    }
-    const debounce = (func, delay) => {
-        let timeoutId;
-        return function (...args) {
-            clearTimeout(timeoutId);
-            timeoutId = setTimeout(() => func(...args), delay);
-        };
-    };
-
-    const debouncedSearch = useCallback(
-        debounce(() => {
-            setUsersList([]);
-            setUsers('');
-            num.current = 0;
-            setControl(true);
-        }, 1000),
-        []
-    );
-
+    useEffect(() => { carregar(true); }, [carregar]);
 
     useEffect(() => {
-        select_idioma();
-        let a = localStorage.getItem('tema');
-        if (a) {
-            setTheme(a);
-        }
-    }, []);
+        if (inView && !carregando && !fim) carregar(false);
+    }, [inView, carregando, fim, carregar]);
 
-
-    useEffect(() => {
-        setUsersList([]);
-        num.current = 0;
-        debouncedSearch();
-    }, [pesquisa, debouncedSearch]);
-
-    useEffect(() => {
-        if (control) {
-            setControl(false);
-            Busca();
-        }
-    }, [control]);
-
-    const geraUser = () => {
-        return usersList.map((usuario, index) => (
-            <CardPessoa key={index} user={usuario} />
-        ));
-    }
-
-    useEffect(() => {
-        if (inView && !Loadi) {
-            Busca();
-        }
-    }, [inView, Loadi]);
+    const limpar = () => { setTexto(''); inputRef.current?.focus(); };
+    const vazio = !carregando && pessoas.length === 0;
 
     return (
-        <div className='TelaBusca'>
-            <span id='titlePerfil' className={`${theme == 'light' ? null : 'dark'}`}>{Uword.title}</span>
-            <span className='boxLivros'>
-                <input type='text' id='searchText' placeholder={Uword.buscar} value={pesquisa} onChange={(e) => { setPesquisa(e.target.value) }} />
-                <div id='searchImg' className={`${theme == 'light' ? '' : 'dark'}`}></div>
-            </span>
-            <div className="pessoasBOX">
+        <div className='peoplePage'>
+            <header className='peoplePage__head'>
+                <h1><Users aria-hidden='true' />{Uword.title}</h1>
+                <p>{Uword.subtitulo}</p>
+            </header>
 
-                {users == 'nao' ? <p id='notFound'>{Uword.not}</p> : geraUser()}
-
+            <div className='peopleSearch' role='search'>
+                <Search className='peopleSearch__icon' aria-hidden='true' />
+                <input
+                    ref={inputRef}
+                    type='search'
+                    value={texto}
+                    placeholder={Uword.buscar}
+                    aria-label={Uword.buscar}
+                    autoComplete='off'
+                    enterKeyHint='search'
+                    onChange={(e) => setTexto(e.target.value)}
+                />
+                {texto ? (
+                    <button type='button' className='peopleSearch__clear' aria-label={Uword.limpar} onClick={limpar}>
+                        <X aria-hidden='true' />
+                    </button>
+                ) : null}
             </div>
 
+            <p className='peoplePage__count' aria-live='polite'>
+                {termo && !carregando ? Uword.resultados.replace('{q}', termo) : termo ? '' : Uword.sugestoes}
+            </p>
+
+            {vazio ? (
+                <div className='peopleEmpty'>
+                    <UserX aria-hidden='true' />
+                    <p>{Uword.not}</p>
+                    {termo ? <button type='button' className='peopleEmpty__btn' onClick={limpar}>{Uword.limpar}</button> : null}
+                </div>
+            ) : (
+                <div className='peopleGrid'>
+                    {pessoas.map((p, i) => <CardPessoa key={p.id} user={p} index={i} />)}
+                    {carregando ? Array.from({ length: pessoas.length ? 3 : 6 }, (_, k) => (
+                        <div key={`sk${k}`} className='personCard skeleton' aria-hidden='true'>
+                            <span className='sk sk--avatar' /><span className='sk sk--line' />
+                        </div>
+                    )) : null}
+                </div>
+            )}
+
             <div className='disparador' ref={ref}>
-                {users == 'naoM' ? <p id='notMore'>{Uword.noMore}</p> : null}
-                {Loadi ? <Load /> : null}
+                {fim && pessoas.length > POR_PAGINA - 1 ? <p className='peoplePage__end'>{Uword.noMore}</p> : null}
             </div>
         </div>
     );

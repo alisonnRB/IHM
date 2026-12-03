@@ -1,25 +1,168 @@
-version: "3.8"
+# Sobe o projeto completo:  docker compose up -d --build
+# App: http://localhost:3000 (ou http://<IP-desta-máquina>:3000 em outro aparelho da rede)
+# O servidor do frontend encaminha a API (/api, /uploads, /ws) e o login (/realms) na mesma
+# origem, então tudo funciona pelo endereço que você abrir.
+# Acesso direto (depuração/admin): API http://localhost:8080 | Keycloak http://localhost:8081
+# Variáveis em .env (copie de .env.example).
+
+name: ihm
+
 services:
-  app:
-    build:
-      context: backend-IHM
-      dockerfile: ./Dockerfile
-    ports:
-      - "8080:80" # Porta da aplicação
-    depends_on:
-      - db # Garante que o banco inicie antes da aplicação
-    environment:
-      - DB_HOST=dpg-cva3upij1k6c739eiv6g-a
-      - DB_PORT=5432
-      - DB_NAME=ihm_database_hj0b
-      - DB_USER=ihm_database_hj0b_user
-      - DB_PASSWORD=W0xFFuLHLvCAsDHTUmc1IvE5mu4syt0m
+  # ------------------------------------------------------------ dados da aplicação
   db:
-    image: postgres:15
-    restart: always
+    image: mysql:8.4
+    restart: unless-stopped
     environment:
-      POSTGRES_DB: minha_app
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: senha123
+      MYSQL_DATABASE: ${DB_NAME:?defina DB_NAME no .env}
+      MYSQL_USER: ${DB_USER:?defina DB_USER no .env}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD no .env}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?defina DB_ROOT_PASSWORD no .env}
+      TZ: ${APP_TIMEZONE:-America/Sao_Paulo}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    # As tabelas são criadas pelas migrations do backend (backend-IHM/database/migrations)
+    volumes:
+      - mysqldata:/var/lib/mysql
+    # Exposto apenas na máquina local (para clientes SQL), nunca na rede
     ports:
-      - "5432:5432"
+      - "127.0.0.1:${DB_PUBLISHED_PORT:-3306}:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  # ------------------------------------------------------------ identidade (OpenID Connect)
+  keycloak-db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?defina KEYCLOAK_DB_PASSWORD no .env}
+    volumes:
+      - keycloakdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keycloak -d keycloak"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4
+    # O realm "ihm" é importado apenas na primeira inicialização (se ainda não existir)
+    command: ["start", "--import-realm"]
+    restart: unless-stopped
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://keycloak-db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+      # Endereço dinâmico: o Keycloak monta as URLs a partir do host pelo qual foi acessado
+      # (via servidor do frontend, que envia X-Forwarded-Host/Proto). Assim o login funciona
+      # por localhost, pelo IP da rede ou por um domínio. Em produção, para fixar o domínio,
+      # defina KC_HOSTNAME=https://seu.dominio e OIDC_TRUSTED_ISSUERS no backend.
+      KC_HOSTNAME_STRICT: "false"
+      KC_PROXY_HEADERS: xforwarded
+      # HTTP só em rede local (o realm exige HTTPS para IPs públicos: sslRequired=external)
+      KC_HTTP_ENABLED: "true"
+      KC_HEALTH_ENABLED: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?defina KEYCLOAK_ADMIN_PASSWORD no .env}
+      # Usadas pelos placeholders de keycloak/realm-ihm.json
+      WEB_PUBLIC_URL: ${WEB_PUBLIC_URL:-http://localhost:3000}
+      KEYCLOAK_API_CLIENT_SECRET: ${KEYCLOAK_API_CLIENT_SECRET:?defina KEYCLOAK_API_CLIENT_SECRET no .env}
+      GOOGLE_LOGIN_ENABLED: ${GOOGLE_LOGIN_ENABLED:-false}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+    volumes:
+      - ./keycloak/realm-ihm.json:/opt/keycloak/data/import/realm-ihm.json:ro
+      # Tema visual do IHM para login/cadastro
+      - ./keycloak/themes/ihm:/opt/keycloak/themes/ihm:ro
+    ports:
+      - "${KEYCLOAK_PUBLISHED_PORT:-8081}:8080"
+    healthcheck:
+      # A imagem não tem curl: consulta o endpoint de saúde (porta de gerenciamento 9000) via bash
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '\"UP\"' <&3"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    depends_on:
+      keycloak-db:
+        condition: service_healthy
+
+  # ------------------------------------------------------------ aplicação
+  backend:
+    build:
+      context: ./backend-IHM
+    restart: unless-stopped
+    environment:
+      APP_DEBUG: ${APP_DEBUG:-false}
+      APP_TIMEZONE: ${APP_TIMEZONE:-America/Sao_Paulo}
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      # Só para acesso direto à porta da API vindo de outra origem; pelo frontend é mesma origem
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000}
+      # OpenID Connect: a API é um resource server que valida access tokens do Keycloak
+      # (assinatura pelas chaves do realm; emissor = qualquer endereço deste realm, ou só
+      # os listados em OIDC_TRUSTED_ISSUERS, se definido)
+      KEYCLOAK_INTERNAL_URL: http://keycloak:8080
+      OIDC_TRUSTED_ISSUERS: ${OIDC_TRUSTED_ISSUERS:-}
+      KEYCLOAK_REALM: ihm
+      OIDC_AUDIENCE: ihm-api
+      OIDC_ALLOWED_CLIENTS: ihm-web
+      KEYCLOAK_API_CLIENT_SECRET: ${KEYCLOAK_API_CLIENT_SECRET}
+      # Cria usuários, livros e publicações fictícios na primeira inicialização
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-false}
+    volumes:
+      - storage:/var/www/html/storage
+    ports:
+      - "${API_PUBLISHED_PORT:-8080}:80"
+    depends_on:
+      db:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+
+  # Ajustes no realm a cada subida (tema de login e endereços de retorno), inclusive em
+  # instalações cujo realm foi importado por uma versão anterior do realm-ihm.json
+  keycloak-setup:
+    image: quay.io/keycloak/keycloak:26.4
+    entrypoint: ["/bin/bash", "/setup.sh"]
+    restart: "no"
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KEYCLOAK_INTERNAL_URL: http://keycloak:8080
+      WEB_PUBLIC_URL: ${WEB_PUBLIC_URL:-http://localhost:3000}
+    volumes:
+      - ./keycloak/setup.sh:/setup.sh:ro
+    depends_on:
+      keycloak:
+        condition: service_healthy
+
+  # Porta de entrada: app + encaminhamento de /api, /uploads, /ws e /realms (mesma origem)
+  frontend:
+    build:
+      context: ./frontend-IHM
+      args:
+        VITE_OIDC_CLIENT_ID: ihm-web
+        VITE_GOOGLE_LOGIN: ${GOOGLE_LOGIN_ENABLED:-false}
+    restart: unless-stopped
+    environment:
+      BACKEND_UPSTREAM: http://backend:80
+      KEYCLOAK_UPSTREAM: http://keycloak:8080
+    ports:
+      - "${WEB_PUBLISHED_PORT:-3000}:80"
+    depends_on:
+      - backend
+      - keycloak
+
+volumes:
+  mysqldata:
+  keycloakdata:
+  storage:

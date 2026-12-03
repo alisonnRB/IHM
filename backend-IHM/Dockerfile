@@ -1,51 +1,49 @@
-# Usar a imagem base do PHP com Apache
+# syntax=docker/dockerfile:1
+
+# ---------- Dependências PHP ----------
+FROM composer:2 AS vendor
+WORKDIR /app
+COPY composer.json composer.lock* ./
+RUN composer install --no-dev --no-interaction --no-progress --prefer-dist --no-scripts --no-autoloader --ignore-platform-req=ext-*
+COPY src ./src
+RUN composer dump-autoload --no-dev --optimize --classmap-authoritative
+
+# ---------- Runtime ----------
 FROM php:8.2-apache
 
-# Limpa caches antigos e força atualização dos índices
-RUN rm -rf /var/lib/apt/lists/* \
-    && apt-get clean \
-    && apt-get update -o Acquire::Check-Valid-Until=false
-
-RUN apt-get install -y --no-install-recommends \
-    libpng-dev \
-    libjpeg62-turbo-dev \
-    libfreetype6-dev \
-    libicu-dev \
-    libxml2-dev \
-    libpq-dev \
-    git \
-    unzip \
-    supervisor \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install gd pdo pdo_mysql pdo_pgsql intl opcache \
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends supervisor unzip \
+    && docker-php-ext-install pdo_mysql opcache \
+    && a2enmod headers proxy proxy_wstunnel \
     && rm -rf /var/lib/apt/lists/*
 
-# Instalar o Composer
-RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
-RUN composer self-update
+COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 
-# Definir o diretório de trabalho
-WORKDIR /var/www/html
+ENV PHP_OPCACHE_VALIDATE_TIMESTAMPS=0 \
+    STORAGE_PATH=/var/www/html/storage
 
-# Copiar os arquivos do projeto para o contêiner
-COPY . /var/www/html/
-
-# Ajustar permissões
-RUN chown -R www-data:www-data /var/www/html
-
-# Copiar o script de entrada
-COPY entrypoint.sh /usr/local/bin/entrypoint.sh
-RUN chmod +x /usr/local/bin/entrypoint.sh
-
-# Configurar o Supervisor para gerenciar os processos (Apache + WebSocket)
+COPY docker/php.ini /usr/local/etc/php/conf.d/zz-app.ini
+COPY docker/apache.conf /etc/apache2/sites-available/000-default.conf
 COPY supervisord.conf /etc/supervisor/supervisord.conf
+COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 
-# Expor as portas necessárias (80 para Apache e 8080 para WebSocket)
+WORKDIR /var/www/html
+COPY --from=vendor /app/vendor ./vendor
+COPY composer.json ./
+COPY src ./src
+COPY public ./public
+COPY bin ./bin
+COPY routes ./routes
+COPY database ./database
+
+RUN mkdir -p storage && chown -R www-data:www-data storage \
+    && chmod +x /usr/local/bin/entrypoint.sh
+
 EXPOSE 80
-EXPOSE 8080
+VOLUME ["/var/www/html/storage"]
 
-# Comando principal: Supervisor para gerenciar processos
-CMD ["/usr/bin/supervisord", "-c", "/etc/supervisor/supervisord.conf"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \
+    CMD php -r 'exit(@file_get_contents("http://127.0.0.1/api/health") === false ? 1 : 0);'
 
-# Usar o script de entrada
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+CMD ["/usr/bin/supervisord", "-c", "/etc/supervisor/supervisord.conf"]

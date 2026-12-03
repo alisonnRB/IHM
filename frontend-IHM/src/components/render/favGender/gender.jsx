@@ -1,96 +1,95 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowLeft, Check, Tags } from 'lucide-react';
+import '../../bookForm/bookForm.css';
 import './gender.css';
 
-import volta from '../../../imgs/voltar.png';
-import voltaD from '../../../imgs/voltar-dark.png';
 import apiEdit from '../../../backend/controler/api_GenderEdit';
+import apiInfo from '../../../backend/controler/api_info';
+import { getIdioma } from '../../../backend/session';
 import Seleciona from '../../seleçãoGenero/seleciona';
-import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
 
 import words from './gender.json';
 
+const LIMITE = 7;
 
-export default function Gender(props) {
-    const Navigate = useNavigate();
-    const [theme, setTheme] = useState('light');
-    const [selecao, setSelecao] = useState({
-        0: false,
-        1: false,
-        2: false,
-        3: false,
-        4: false,
-        5: false,
-        6: false,
-        7: false,
-        8: false,
-        9: false,
-        10: false,
-        11: false,
-        12: false,
-        13: false,
-        14: false,
-        15: false,
-        16: false,
+function lerGeneros(valor) {
+    if (Array.isArray(valor)) return valor;
+    try {
+        const v = JSON.parse(valor);
+        return Array.isArray(v) ? v : [];
+    } catch {
+        return [];
+    }
+}
 
-    });
+/** Escolha dos gêneros favoritos do usuário logado. */
+export default function Gender() {
+    const navigate = useNavigate();
+    const Uword = words[getIdioma()] || words.en;
+
+    const [iniciais, setIniciais] = useState(null);
+    const [selecao, setSelecao] = useState({});
     const [conta, setConta] = useState(0);
-    const [generos, setgeneros] = useState('');
+    const [salvando, setSalvando] = useState(false);
+    const [estado, setEstado] = useState(''); // '' | 'ok' | 'erro'
 
-    const [Uword, setUword] = useState("en");
-
+    // Busca a seleção atual direto da API (os dados do layout podem estar desatualizados)
     useEffect(() => {
-        select_idioma();
-        let a = localStorage.getItem('tema');
-        if (a) {
-            setTheme(a);
-        }
-    }, [])
+        apiInfo.enviar('i').then((r) => {
+            setIniciais(r.ok ? lerGeneros(r.informacoes?.genero) : []);
+        });
+    }, []);
 
-    const select_idioma = () => {
-        let idi = localStorage.getItem('idioma');
-        if (!idi || (idi != "pt" && idi != "en" && idi != "es")) {
-            idi = "en";
-        }
-        let word = words[idi];
-        setUword(word);
-    }
+    const voltar = () => navigate('/IHM/perfil');
 
-
-
-
-    useEffect(() => {
-        if (props.user && props.user.genero && Object.keys(props.user.genero).length > 0) {
-            const genero = JSON.parse(props.user.genero);
-            setgeneros(genero);
-        }
-    }, [props.user]);
-
-
-    const alterar = async (e) => {
+    const salvar = async (e) => {
         e.preventDefault();
-        const response = await apiEdit.enviar(selecao);
-        if (response.ok) {
-            Navigate(-1);
+        if (salvando) return;
+        setSalvando(true);
+        setEstado('');
+        const r = await apiEdit.enviar(selecao);
+        setSalvando(false);
+        if (r.ok) {
+            setEstado('ok');
+            setTimeout(voltar, 650);
+        } else {
+            setEstado('erro');
         }
-    }
+    };
 
     return (
-        <div className='boxGender'>
-            <span id='boxTittleGender'>
-                <Link to='/IHM/perfil' id='linkVolta'><img src={theme == 'light' ? volta : voltaD} id='imgVoltaG' /></Link>
-                <p>{Uword.generos}</p>
-                <p>{conta + '/7'}</p>
-            </span>
-            <form className='genderTable' onSubmit={alterar}>
-
-                <Seleciona Limit={7} setConta={setConta} setSelecao={setSelecao} generos={generos} />
-
-
-                <div className='submitGenderF'>
-                    <button type='submit'>{Uword.salvar}</button>
+        <form className='genderPage' onSubmit={salvar}>
+            <header className='genderPage__head'>
+                <button type='button' className='iconBtn' aria-label={Uword.voltar} title={Uword.voltar} onClick={voltar}>
+                    <ArrowLeft aria-hidden='true' />
+                </button>
+                <div className='genderPage__title'>
+                    <h1><Tags aria-hidden='true' />{Uword.generos}</h1>
+                    <p>{Uword.subtitulo.replace('{n}', LIMITE)}</p>
                 </div>
-            </form>
-        </div>
+                <span className={`genderPage__count ${conta >= LIMITE ? 'full' : ''}`} aria-live='polite'>
+                    <b>{conta}</b>/{LIMITE}
+                </span>
+            </header>
+
+            <div className='genderPage__meter' aria-hidden='true'>
+                <span style={{ width: `${(conta / LIMITE) * 100}%` }} />
+            </div>
+
+            <Seleciona Limit={LIMITE} generos={iniciais} setSelecao={setSelecao} setConta={setConta} />
+
+            <footer className='genderPage__foot'>
+                <p className={`genderPage__msg ${estado}`} role='status'>
+                    {estado === 'ok' ? Uword.salvo : estado === 'erro' ? Uword.erro : conta >= LIMITE ? Uword.limite : ''}
+                </p>
+                <div className='genderPage__actions'>
+                    <button type='button' className='btn ghost' onClick={voltar} disabled={salvando}>{Uword.cancelar}</button>
+                    <button type='submit' className='btn primary' disabled={salvando || iniciais === null}>
+                        <Check aria-hidden='true' />{salvando ? Uword.salvando : Uword.salvar}
+                    </button>
+                </div>
+            </footer>
+        </form>
     );
 }

@@ -1,54 +1,49 @@
-import React from "react";
-import './btFloat.css';
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { Plus, BookPlus, SquarePen } from "lucide-react";
+import './btFloat.css';
 
+import { getIdioma } from '../../backend/session';
 import words from './btFloat.json';
 
+/** Botão flutuante de criação (speed dial): novo livro ou nova publicação. */
 export default function FloatBt() {
-    const [Uword, setUword] = useState("en");
+    const [aberto, setAberto] = useState(false);
+    const ref = useRef(null);
+    const Uword = words[getIdioma()];
 
-    function toggleFAB(fab) {
-        if (document.querySelector(fab).classList.contains('show')) {
-            document.querySelector(fab).classList.remove('show');
-        } else {
-            document.querySelector(fab).classList.add('show');
-        }
-    }
-
+    // Fecha ao clicar fora ou apertar Esc
     useEffect(() => {
-        select_idioma();
-    }, [])
-
-    const select_idioma = () => {
-        let idi = localStorage.getItem('idioma');
-        if (!idi || (idi != "pt" && idi != "en" && idi != "es")) {
-            idi = "en";
-        }
-        let word = words[idi];
-        setUword(word);
-    }
-
+        if (!aberto) return undefined;
+        const fora = (e) => { if (ref.current && !ref.current.contains(e.target)) setAberto(false); };
+        const esc = (e) => { if (e.key === 'Escape') setAberto(false); };
+        document.addEventListener('pointerdown', fora);
+        document.addEventListener('keydown', esc);
+        return () => {
+            document.removeEventListener('pointerdown', fora);
+            document.removeEventListener('keydown', esc);
+        };
+    }, [aberto]);
 
     return (
-        <div className="fab">
-            <button className="main" onClick={() => toggleFAB('.fab')}>
-            </button>
-            <ul>
+        <div className={`fab ${aberto ? 'show' : ''}`} ref={ref}>
+            <ul className="fabMenu" aria-hidden={!aberto}>
                 <li>
-                    <label htmlFor="opcao1">{Uword.op1}</label>
-                    <Link to='/novo-livro'>
-                        <button id="opcao1"></button>
+                    <Link to='/novo-livro' className="fabItem" tabIndex={aberto ? 0 : -1}>
+                        <span className="fabLabel">{Uword.op1}</span>
+                        <span className="fabMini"><BookPlus aria-hidden="true" /></span>
                     </Link>
                 </li>
                 <li>
-                    <label htmlFor="opcao2">{Uword.op2}</label>
-                    <Link to='/novaPubli'>
-                        <button id="opcao2">
-                        </button>
+                    <Link to='/novaPubli' className="fabItem" tabIndex={aberto ? 0 : -1}>
+                        <span className="fabLabel">{Uword.op2}</span>
+                        <span className="fabMini"><SquarePen aria-hidden="true" /></span>
                     </Link>
                 </li>
             </ul>
+            <button type="button" className="main" aria-label={Uword.abrir} aria-expanded={aberto} onClick={() => setAberto(!aberto)}>
+                <Plus aria-hidden="true" />
+            </button>
         </div>
     );
 }

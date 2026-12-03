@@ -1,94 +1,29 @@
-import React, { useEffect, useState, useRef } from 'react';
-import { useInView } from 'react-intersection-observer';
-
+import React from 'react';
 
 import Livro from '../../../../cardLivro/cardLivro.jsx';
 import Load from "../../../../../components/loading/loading.jsx";
 import apiLivros from '../../../../../backend/controler/api_meusLivros.js';
+import usePaginacao from '../../../../../hooks/usePaginacao';
+import { emLinhas } from '../../../perfil/meusLivros/meusLivros.jsx';
 
-export default function Caixa_publi(props) {
-    const [livro, setLivro] = useState([]);
-    const [livros, setLivros] = useState([]);
-    const num = useRef(0);
-    const [ref, inView] = useInView();
+const POR_PAGINA = 18;
 
-    const [Loadi, setLoad] = useState(false);
-
-    let init = false;
-
-    useEffect(() => {
-        if (!init && props.idUser) {
-            Busca();
-        }
-
-        init = true;
-    }, [props.idUser]);
-
-    useEffect(() => {
-        if (inView && !Loadi && props.idUser) {
-            Busca();
-        }
-    }, [inView, Loadi]);
-
-    const Busca = async () => {
-        if (Loadi || livro == 'nao') {
-            return;
-        }
-
-        setLoad(true);
-
-        const livrinhos = await apiLivros.enviar(props.idUser, num.current);
-        if (livrinhos.ok) {
-            setLivro(livrinhos.informacoes);
-            if (livrinhos.informacoes == 'nao') {
-                setLoad(false);
-                return;
-            } else {
-                setLivros((prevLivros) => [
-                    ...prevLivros,
-                    ...Object.values(livrinhos.informacoes),
-                ]);
-
-            }
-
-            num.current += 18;
-        }
-
-        setLoad(false);
-    }
-
-    const renderizarItens = () => {
-        const elementos = [];
-        let tempRow = [];
-        let count = 0;
-
-        for (let i = 0; i < livros.length; i++) {
-            count++;
-            tempRow.push(<div className="coluna" key={i}><Livro mine={false} info={livros[i]} text={'vizualizar em modo leitura'} /></div>);
-
-            if (count === 3 || i === livro.length - 1) {
-                count = 0;
-                elementos.push(<span className="linha" key={i}>{tempRow}</span>);
-                tempRow = [];
-            }
-        }
-
-        return elementos;
-    };
+export default function Caixa_livro({ idUser, Uword = {} }) {
+    const { itens, carregando, fim, ref } = usePaginacao(
+        (offset) => apiLivros.enviar(idUser, offset),
+        { tamanho: POR_PAGINA, chave: String(idUser ?? ''), ativo: !!idUser }
+    );
 
     return (
-        <section className='boxMeulivroUser' >
-            <span className='boxTitleUser'>
-            </span>
+        <section className='boxMeulivroUser'>
             <div className='livrosUser'>
-
-                {renderizarItens()}
+                {emLinhas(itens, (l) => <Livro mine={false} info={l} />)}
 
                 <div className='disparador' ref={ref}>
-                    {livro == 'nao' ? <p id='notMore'>NÃO HÁ Novas publicações</p> : null}
-                    {Loadi ? <Load /> : null}
+                    {fim && itens.length > POR_PAGINA ? <p id='notMore'>{Uword.noMoreLivros}</p> : null}
+                    {fim && !itens.length ? <p id='notMore'>{Uword.semLivros}</p> : null}
+                    {carregando ? <Load /> : null}
                 </div>
-
             </div>
         </section>
     );

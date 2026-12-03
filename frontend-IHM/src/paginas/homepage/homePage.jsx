@@ -5,7 +5,6 @@ import Barraop from '../../components/optionPage/optionPage';
 import Render from '../../components/render/render';
 
 import api from '../../backend/controler/api_info';
-import auth from '../../backend/controler/api_autenticar';
 
 import Noticacao from '../../components/notificacao/notificacao.jsx';
 
@@ -35,12 +34,11 @@ function Home() {
   //TODO passa como propriedades as informações(user) do usuario para os elementos filhos acessarem
   return (
     <div className='boxHome'>
-      <div>
-        <Head />
-      </div>
       <div className='pagina'>
         <Barraop />
+        {/* Cabeçalho e aba do título rolam juntos com o conteúdo */}
         <div className='boxOnPage'>
+          <Head />
           <Render user={infos} />
         </div>
       </div>

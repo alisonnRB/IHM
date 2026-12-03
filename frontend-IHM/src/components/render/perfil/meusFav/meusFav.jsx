@@ -1,75 +1,52 @@
-import React from "react";
-import { useEffect } from "react";
-import { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { Link } from 'react-router-dom';
+import { Star, Compass } from 'lucide-react';
+import '../meusLivros/meusLivros.css';
 
 import FloatBt from "../../../BtFloat/btFloat.jsx";
 import Livro from "../../../cardLivro/cardLivro.jsx";
+import Load from "../../../../components/loading/loading.jsx";
+import ListHead from '../listHead/listHead.jsx';
+import { emLinhas } from '../meusLivros/meusLivros.jsx';
 
 import api from "../../../../backend/controler/api_meusFavoritos";
+import { getIdioma } from '../../../../backend/session';
 
 import words from './meusFav.json';
 
 export default function MeusFav() {
-    const [theme, setTheme] = useState('light');
-
-    const [livro, setLivro] = useState('');
-    const [Uword, setUword] = useState("en");
-
-    const Busca = async () => {
-        const resposta = await api.enviar('i');
-        if (resposta.ok) {
-            setLivro(resposta.informacoes);
-        }
-    }
-
-
-    const renderizarItens = () => {
-        const elementos = [];
-        let tempRow = [];
-        let count = 0;
-
-        for (let i = 0; i < Object.keys(livro).length; i++) {
-            count++;
-            tempRow.push(<div className="coluna" key={i}><Livro mine={false} text={"começar a ler"} info={livro[i]} /></div>);
-
-            if (count === 3 || i === Object.keys(livro).length - 1) {
-                count = 0;
-                elementos.push(<span className="linha" key={i}>{tempRow}</span>);
-                tempRow = [];
-            }
-        }
-
-        return elementos;
-    };
-
-    const select_idioma = () => {
-        let idi = localStorage.getItem('idioma');
-        if (!idi || (idi != "pt" && idi != "en" && idi != "es")) {
-            idi = "en";
-        }
-        let word = words[idi];
-        setUword(word);
-    }
-
+    const Uword = words[getIdioma()] || words.en;
+    const [livros, setLivros] = useState(null);
 
     useEffect(() => {
-        Busca();
-        select_idioma();
-        let a = localStorage.getItem('tema');
-        if (a) {
-            setTheme(a);
-        }
+        api.enviar('i').then((r) => {
+            setLivros(r.ok && r.informacoes && typeof r.informacoes === 'object' ? Object.values(r.informacoes) : []);
+        });
     }, []);
 
     return (
         <div className="boxCardMeusLivro">
-            <span id='titlePerfil' className={`${theme == 'light' ? null : 'dark'}`}>{Uword.title}</span>
+            <ListHead icon={Star} title={Uword.title} subtitle={Uword.subtitulo} backLabel={Uword.voltar}>
+                <Link to='/IHM/Livros' className='btn ghost'><Compass aria-hidden='true' />{Uword.explorar}</Link>
+            </ListHead>
 
+            {livros === null ? <Load /> : null}
 
-            {renderizarItens()}
+            {livros && !livros.length ? (
+                <div className='listEmpty'>
+                    <Star aria-hidden='true' />
+                    <p>{Uword.vazio}</p>
+                    <Link to='/IHM/Livros' className='btn soft'><Compass aria-hidden='true' />{Uword.explorar}</Link>
+                </div>
+            ) : null}
+
+            {livros && livros.length ? (
+                <div className='listGrid'>
+                    {emLinhas(livros, (l) => <Livro mine={false} text={Uword.ler} info={l} />)}
+                </div>
+            ) : null}
 
             <FloatBt />
-            <div id="margem"></div>
         </div>
     );
 }

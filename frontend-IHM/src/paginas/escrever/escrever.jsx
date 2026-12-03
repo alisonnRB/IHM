@@ -1,375 +1,359 @@
-import React from "react";
-
-import { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import JoditEditor from 'jodit-react';
+import { BookOpen, Check, CloudOff, FileText, Loader2, Plus, Settings2, Trash2 } from "lucide-react";
 
 import './escrever.css';
 
-import api from '../../backend/controler/api_gender';
 import apiBook from '../../backend/controler/api_InfosLivro';
-import apiEscreve from '../../backend/controler/api_salvaLivro';
+import apiSalva from '../../backend/controler/api_salvaLivro';
 import apiDell from '../../backend/controler/api_DellCap';
-
-import BarraCap from './barraCap/barraCap.jsx';
-import Paginas from "./contentWrite/content.jsx";
-import BtFloat from './btFloatH/btFloatH.jsx';
-
-import logo from '../../imgs/livro_mine.png';
-import abinha from '../../imgs/abinha.png';
-import config from '../../imgs/config.png';
-import configD from '../../imgs/config-dark.png';
-
-import fechaAba from '../../imgs/abinha-fecha.png';
-import fechaAbaD from '../../imgs/abinha-fecha-dark.png';
-
-import livre from '../../imgs/livre.jpeg';
-import dez from '../../imgs/dez.jpeg';
-import doze from '../../imgs/doze.jpeg';
-import quatorze from '../../imgs/quatorze.jpeg';
-import dezeseis from '../../imgs/dezeseis.jpeg';
-import dezoito from '../../imgs/dezoito.jpeg';
+import apiPronto from '../../backend/controler/api_CapPronto';
+import apiCap from '../../backend/controler/api_contentCap';
+import { capaUrl } from '../../config';
+import { getIdioma } from '../../backend/session';
+import { BookTopBar, ConfirmDialog, RatingBadge } from '../../components/bookForm/bookForm.jsx';
 
 import words from './escrever.json';
 
+const AUTOSAVE_MS = 1500;
 
-export default function Escreve() {
-    const [controle, setControle] = useState(false);
-    const [semIMG, setSemImg] = useState(false);
-
-    const location = useLocation();
-    const [theme, setTheme] = useState('light');
-
-    //TODO aba livro
-    const [aberto, setAberto] = useState(false);
-    const [fecharAba, setFechar] = useState('');
-    const [genero, setGenero] = useState(['...']);
-    const [qualGen, setGen] = useState([0, 1, 2]);
-    const [info, setInfo] = useState({});
-    //TODO aba livro
-
-    //TODO infos user
-    const [idLivro, setIdLivro] = useState('');
-    const id = localStorage.getItem('id');
-    //TODO infos user
-
-    //TODO estado de conteudo    
-    const [titulo, setTitulo] = useState('');
-    const [Sinopse, setSinopse] = useState('');
-    const [content, setContent] = useState('');
-    //TODO estado de conteudo
-
-    //TODO controle
-    const [Save, setSave] = useState(false);
-    const [Delete, setDelete] = useState(false);
-    const [New, setNew] = useState(false);
-    const [numCaps, setNumCaps] = useState(0);
-    const [classificacao, setClassificacao] = useState('');
-    const [visuClass, setVisuClass] = useState(livre);
-
-    const [ultimo, setUltimo] = useState(0);
-    const [capSelected, setCapSelected] = useState(0);
-    const [cap, setCap] = useState(0);
-    const [titleCap, setTitleCap] = useState({});
-
-    const [primeira, setPrimeira] = useState(false);
-
-    const [prontos, setProntos] = useState('');
-
-    const [Uword, setUword] = useState("en");
-
-    useEffect(() => {
-        select_idioma();
-        let a = localStorage.getItem('tema');
-        if (a) {
-            setTheme(a);
-        }
-    }, [])
-
-    const select_idioma = () => {
-        let idi = localStorage.getItem('idioma');
-        if (!idi || (idi != "pt" && idi != "en" && idi != "es")) {
-            idi = "en";
-        }
-        let word = words[idi];
-        setUword(word);
+const parseObj = (valor) => {
+    try {
+        const obj = typeof valor === 'string' ? JSON.parse(valor || '{}') : valor;
+        return obj && typeof obj === 'object' ? obj : {};
+    } catch {
+        return {};
     }
+};
 
-    useEffect(() => {
-        if (primeira) {
-            salvarDadosLocalmente();
+const contaPalavras = (html) => {
+    const texto = String(html || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').trim();
+    return texto ? texto.split(/\s+/).length : 0;
+};
+
+/**
+ * Escrita do livro: sumário à esquerda (sinopse + capítulos) e a folha à direita.
+ * O texto é salvo sozinho alguns segundos depois de cada alteração e ao trocar de capítulo.
+ */
+export default function Escrever() {
+    const navigate = useNavigate();
+    const location = useLocation();
+    const Uword = words[getIdioma()];
+    const dark = localStorage.getItem('tema') === 'dark';
+    const idLivro = useMemo(() => {
+        try {
+            return JSON.parse(new URLSearchParams(location.search).get('id'));
+        } catch {
+            return null;
         }
-        SalvaSai();
-    }, [content, titulo]);
+    }, [location.search]);
 
-    const salvarDadosLocalmente = () => {
-        if (capSelected === 0) {
-            setTitulo('');
-        }
-        const dadosParaSalvar = {
-            content: content,
-            capSelected: capSelected,
-            idLivro: idLivro,
-            titulo: titulo,
-        };
-        const dadosString = JSON.stringify(dadosParaSalvar);
-        localStorage.setItem("dadosUsuario", dadosString);
-    };
+    const [info, setInfo] = useState(null);
+    const [titulos, setTitulos] = useState({});
+    const [prontos, setProntos] = useState({});
 
-    const Deleta = async () => {
-        const resposta = await apiDell.enviar(capSelected, idLivro, titulo);
-        if (resposta.ok == true) {
-            localStorage.removeItem('dadosUsuario');
+    const [cap, setCap] = useState(0);
+    const [titulo, setTitulo] = useState('');
+    const [htmlInicial, setHtmlInicial] = useState('');
+    const [editorKey, setEditorKey] = useState(0);
+    const [palavras, setPalavras] = useState(0);
+    const [status, setStatus] = useState('salvo'); // salvo | pendente | salvando | erro
+    const [confirmar, setConfirmar] = useState(false);
+    const [ocupado, setOcupado] = useState(false);
 
-            window.location.reload();
-        }
-    };
+    // Estado lido pelo salvamento (que roda fora do ciclo de render)
+    const atual = useRef({ cap: 0, titulo: '', html: '', sujo: false });
+    const timer = useRef(null);
+    const abertoEm = useRef(0);
 
-    const Salva = async (i) => {
-        if (i == 'i') {
-            const resposta = await apiEscreve.enviar(content, capSelected, idLivro, titulo);
-            if (resposta.ok == true) {
-                Busca();
-                setControle(true);
-            }
-        } else {
-            const resposta = await apiEscreve.enviar(content, ultimo, idLivro, titulo);
-            if (resposta.ok == true) {
-                Busca();
-            }
-        }
-
-    };
-
-    const Novo = async () => {
-        const resposta = await apiEscreve.enviar('', numCaps, idLivro, Uword.novo);
-        if (resposta.ok == true) {
-            Salva('i');
-        }
-    };
-
-    const SalvaSai = async () => {
-        const dadosString = localStorage.getItem("dadosUsuario");
-        if (dadosString) {
-            const dadosSalvos = JSON.parse(dadosString);
-            const resposta = await apiEscreve.enviar(dadosSalvos.content, dadosSalvos.capSelected, dadosSalvos.idLivro, dadosSalvos.titulo);
-            if (resposta.ok == true) {
-                return;
-            }
-        }
-    };
-
-    const Busca = async () => {
-        const resposta = await api.enviar();
-        if (resposta.ok === true) {
-            setGenero(resposta.informacoes);
-        }
-        const respostaBook = await apiBook.enviar(idLivro);
-        if (respostaBook.ok === true) {
-            setInfo(respostaBook.informacoes);
-
-            if (respostaBook.informacoes && respostaBook.informacoes.sinopse) {
-                setSinopse(respostaBook.informacoes.sinopse);
-            }
-            if (respostaBook.informacoes && respostaBook.informacoes.classificacao) {
-                setClassificacao(respostaBook.informacoes.classificacao);
-            }
-
-            if (respostaBook.informacoes && respostaBook.informacoes.pronto) {
-                setProntos(respostaBook.informacoes.pronto);
-            }
-
-            if (respostaBook.informacoes && respostaBook.informacoes.texto) {
-                setTitleCap(respostaBook.informacoes.texto);
-
-                const cont = Object.keys(JSON.parse(respostaBook.informacoes.texto));
-                let contador = 0;
-                for (let chaves of cont) {
-                    contador++;
-                }
-                setCap(contador);
-            }
-        }
-    };
-
-    useEffect(() => {
-        if (!info.nome) {
-            Busca();
-        }
-    }, [info])
-
-    useEffect(() => {
-        const idLivroG = new URLSearchParams(location.search).get('id');
-        setIdLivro(JSON.parse(idLivroG));
-    }, []);
-
-    useEffect(() => {
-        Busca();
-        SalvaSai();
-        setPrimeira(true);
+    const carregarLivro = useCallback(async () => {
+        const r = await apiBook.enviar(idLivro);
+        if (!r.ok || !r.informacoes) return null;
+        setInfo(r.informacoes);
+        setTitulos(parseObj(r.informacoes.texto));
+        setProntos(parseObj(r.informacoes.pronto));
+        return r.informacoes;
     }, [idLivro]);
 
-    useEffect(() => {
-        if (info.genero != NaN && info.genero != undefined) {
-            let gender = JSON.parse(info.genero);
-            setGen(gender);
-        }
-    }, [info]);
-
-    useEffect(() => {
-        if (Save) {
-            if (capSelected !== ultimo) {
-                Salva();
-            }
-            setSave(false);
-        }
-    }, [Save]);
-
-    useEffect(() => {
-        if (capSelected !== ultimo) {
-            Salva();
-        }
-    }, [capSelected])
-
-    useEffect(() => {
-        if (Delete) {
-            Deleta();
-            setDelete(false);
-        }
-    }, [Delete]);
-
-    useEffect(() => {
-        if (New) {
-            Novo();
-            setNew(false);
-        }
-    }, [New]);
-
-    useEffect(() => {
-        switch (classificacao) {
-            case 'livre':
-                setVisuClass(livre);
-                break;
-            case 'dez':
-                setVisuClass(dez);
-                break;
-            case 'doze':
-                setVisuClass(doze);
-                break;
-            case 'quatorze':
-                setVisuClass(quatorze);
-                break;
-            case 'dezeseis':
-                setVisuClass(dezeseis);
-                break;
-            case 'dezoito':
-                setVisuClass(dezoito);
-                break;
-        }
-    }, [classificacao]);
-
-
-    function GeraGen() {
-        const list = [];
-        for (let i = 0; i < 3; i++) {
-            if (genero[qualGen[i]]) {
-                let a = <div className='gender' key={i}>{genero[qualGen[i]]}</div>;
-                list.push(a);
-            }
-        }
-        return list;
-    }
-
-    useEffect(() => {
-        if (info.imagem) {
-            setSemImg(false);
+    const abrir = useCallback(async (n, livro) => {
+        let html = '';
+        let nomeCap = '';
+        if (n === 0) {
+            html = livro?.sinopse || '';
         } else {
-            setSemImg(true);
+            const r = await apiCap.enviar(null, n, idLivro);
+            html = r.ok && typeof r.informacoes === 'string' ? r.informacoes : '';
+            nomeCap = parseObj(livro?.texto)[n] || '';
         }
-    }, [info.imagem])
+        atual.current = { cap: n, titulo: nomeCap, html, sujo: false };
+        abertoEm.current = Date.now();
+        setCap(n);
+        setTitulo(nomeCap);
+        setHtmlInicial(html);
+        setPalavras(contaPalavras(html));
+        setEditorKey((k) => k + 1);
+        setStatus('salvo');
+    }, [idLivro]);
 
-    const informações = () => {
-        return (
-            <div id="content-aba">
+    const salvar = useCallback(async () => {
+        clearTimeout(timer.current);
+        const { cap: n, titulo: t, html, sujo } = atual.current;
+        if (!sujo) return true;
+        setStatus('salvando');
+        const r = await apiSalva.enviar(html, n, idLivro, t);
+        if (!r.ok) {
+            setStatus('erro');
+            return false;
+        }
+        // Só marca como limpo se nada mudou durante o envio
+        if (atual.current.cap === n && atual.current.html === html && atual.current.titulo === t) {
+            atual.current.sujo = false;
+            setStatus('salvo');
+        } else {
+            setStatus('pendente');
+        }
+        if (n === 0) {
+            setInfo((i) => (i ? { ...i, sinopse: html } : i));
+        } else {
+            setTitulos((old) => ({ ...old, [n]: t }));
+        }
+        return true;
+    }, [idLivro]);
 
-                <div className={`caixa-aba ${fecharAba}`}>
-                    <span><Link className="link" to={`/IHM/perfil/MeusLivros/escreva/editar?id=${encodeURIComponent(idLivro)}`}><img src={theme == 'light' ? config : configD} /></Link></span>
+    const marcarSujo = () => {
+        atual.current.sujo = true;
+        setStatus('pendente');
+        clearTimeout(timer.current);
+        timer.current = setTimeout(salvar, AUTOSAVE_MS);
+    };
 
-                    <span className="boxNAME">
-                        {info.nome}
-                    </span>
+    // Primeira carga
+    useEffect(() => {
+        // rascunho local da versão antiga do editor (era reenviado a cada visita)
+        localStorage.removeItem('dadosUsuario');
+        if (!idLivro) return;
+        carregarLivro().then((livro) => { if (livro) abrir(0, livro); });
+    }, [idLivro, carregarLivro, abrir]);
 
-                    <span className="caixa-info">
+    // Salva ao sair da página e avisa se o navegador for fechado com algo pendente
+    useEffect(() => {
+        const antesDeSair = (e) => {
+            if (atual.current.sujo) {
+                salvar();
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        };
+        window.addEventListener('beforeunload', antesDeSair);
+        return () => {
+            window.removeEventListener('beforeunload', antesDeSair);
+            salvar();
+        };
+    }, [salvar]);
 
-                        <div className="boxIMG">
-                            <img id="classifica" src={visuClass} />
-                            {semIMG ? null : <img src={`https://server-ihm.onrender.com/livros/${id}/${info.nome}_${info.id}/${info.imagem}`} />}
-                            {semIMG ?
-                                <div className="noIMAGE">
-                                    {info.nome}
-                                </div> : null}
-                        </div>
+    const selecionar = async (n) => {
+        if (n === cap || ocupado) return;
+        setOcupado(true);
+        await salvar();
+        await abrir(n, { ...info, texto: JSON.stringify(titulos) });
+        setOcupado(false);
+    };
 
-                        <div className="boxGEN">
-                            <div className="DisplayG">
-                                {GeraGen()}
-                            </div>
-                        </div>
+    const novoCapitulo = async () => {
+        if (ocupado) return;
+        setOcupado(true);
+        await salvar();
+        const numeros = Object.keys(titulos).map(Number).filter((x) => x > 0);
+        const n = numeros.length ? Math.max(...numeros) + 1 : 1;
+        const r = await apiSalva.enviar('', n, idLivro, Uword.novo);
+        if (r.ok) {
+            const livro = await carregarLivro();
+            await abrir(n, livro);
+        }
+        setOcupado(false);
+    };
 
-                    </span>
-                </div>
+    const excluir = async () => {
+        setConfirmar(false);
+        setOcupado(true);
+        clearTimeout(timer.current);
+        atual.current.sujo = false;
+        const r = await apiDell.enviar(cap, idLivro);
+        if (r.ok) {
+            const livro = await carregarLivro();
+            await abrir(0, livro);
+        }
+        setOcupado(false);
+    };
 
-                <img className={`abinhaFecha ${fecharAba}`} src={theme == 'light' ? fechaAba : fechaAbaD} onClick={() => {
-                    setFechar('fechar');
-                    setTimeout(() => {
-                        setAberto(!aberto);
-                    }, 1000);
-                }} />
+    // O servidor recebe o estado atual e inverte (1 = publicado)
+    const alternarPublicado = async () => {
+        if (cap === 0) return;
+        await salvar();
+        const publicado = Number(prontos[cap]) === 1;
+        const r = await apiPronto.enviar(publicado, cap, idLivro);
+        if (r.ok) {
+            setProntos((p) => ({ ...p, [cap]: publicado ? 0 : 1 }));
+        }
+    };
 
-            </div>);
-    }
+    const config = useMemo(() => ({
+        readonly: false,
+        theme: dark ? 'dark' : 'default',
+        placeholder: Uword.placeholder,
+        language: getIdioma() === 'pt' ? 'pt_br' : getIdioma(),
+        minHeight: 480,
+        toolbarAdaptive: false,
+        toolbarSticky: true,
+        toolbarStickyOffset: 68,
+        showCharsCounter: false,
+        showWordsCounter: false,
+        showXPathInStatusbar: false,
+        statusbar: false,
+        askBeforePasteHTML: false,
+        askBeforePasteFromWord: false,
+        defaultActionOnPaste: 'insert_clear_html',
+        buttons: [
+            'paragraph', '|', 'bold', 'italic', 'underline', 'strikethrough', '|',
+            'ul', 'ol', 'align', '|', 'link', 'hr', '|', 'undo', 'redo', '|', 'fullsize',
+        ],
+    }), [dark, Uword]);
+
+    const capitulos = Object.keys(titulos).map(Number).filter((n) => n > 0).sort((a, b) => a - b);
+    const publicado = Number(prontos[cap]) === 1;
+
+    const statusInfo = {
+        salvo: { icon: <Check aria-hidden="true" />, text: Uword.salvo },
+        pendente: { icon: <span className="dotPending" aria-hidden="true" />, text: Uword.pendente },
+        salvando: { icon: <Loader2 className="spin" aria-hidden="true" />, text: Uword.salvando },
+        erro: { icon: <CloudOff aria-hidden="true" />, text: Uword.erro },
+    }[status];
 
     return (
-        <div className="boxAttBook">
+        <div className="bookPage writePage">
+            <BookTopBar
+                title={info ? info.nome : '...'}
+                subtitle={<span className={`saveStatus ${status}`} role="status">{statusInfo.icon}{statusInfo.text}</span>}
+                onBack={() => navigate('/IHM/perfil/MeusLivros')}
+                backLabel={Uword.voltar}
+            >
+                <Link className="btn ghost sm" to={`/Ler/?id=${encodeURIComponent(JSON.stringify(idLivro))}`} title={Uword.ler}>
+                    <BookOpen aria-hidden="true" /><span className="hideMobile">{Uword.ler}</span>
+                </Link>
+                <Link className="btn ghost sm" to={`/IHM/perfil/MeusLivros/escreva/editar?id=${encodeURIComponent(idLivro)}`} title={Uword.detalhes}>
+                    <Settings2 aria-hidden="true" /><span className="hideMobile">{Uword.detalhes}</span>
+                </Link>
+                <button type="button" className="btn primary sm" onClick={salvar} disabled={status === 'salvo' || status === 'salvando'}>
+                    {Uword.salvar}
+                </button>
+            </BookTopBar>
 
-            {aberto ? (
-                informações()
-            ) : (
-                <img className="abinha" src={abinha} onClick={() => { setAberto(!aberto); setFechar('abrir'); }} />
-            )}
+            <div className="writeLayout">
+                <aside className="chapterNav" aria-label={Uword.capitulos}>
+                    {info ? (
+                        <div className="chapterNav__book">
+                            <div className="chapterNav__cover">
+                                {info.imagem ? <img src={capaUrl(info.imagem)} alt="" /> : <span>{info.nome}</span>}
+                            </div>
+                            <div className="chapterNav__meta">
+                                <RatingBadge value={info.classificacao} size="sm" />
+                                <span>{capitulos.length} {capitulos.length === 1 ? Uword.cap.toLowerCase() : `${Uword.cap.toLowerCase()}s`}</span>
+                            </div>
+                        </div>
+                    ) : null}
 
-            <span className="infosDoLivro">
-                <img className="boxLogo" src={logo} />
-                <p>{capSelected == 0 ? Uword.sinopse : Uword.cap + capSelected}</p>
-            </span>
-            <BarraCap
-                controle={controle}
-                setControle={setControle}
-                setNumCaps={setNumCaps}
-                setCap={setCap}
-                cap={cap}
-                idLivro={idLivro}
-                setCapSelected={setCapSelected}
-                titulo={titleCap}
-                setUltimo={setUltimo}
-                setSave={setSave}
-                setDelete={setDelete}
-                setTitulo={setTitulo}
-                setNew={setNew}
-                setContent={setContent}
-                pronto={prontos} />
+                    <p className="chapterNav__label">{Uword.capitulos}</p>
+                    <ol className="chapterNav__list">
+                        <li>
+                            <button type="button" className={`chapterItem ${cap === 0 ? 'on' : ''}`} aria-current={cap === 0} onClick={() => selecionar(0)}>
+                                <span className="chapterItem__num"><FileText aria-hidden="true" /></span>
+                                <span className="chapterItem__title">{Uword.sinopse}</span>
+                            </button>
+                        </li>
+                        {capitulos.map((n) => (
+                            <li key={n}>
+                                <button type="button" className={`chapterItem ${cap === n ? 'on' : ''}`} aria-current={cap === n} onClick={() => selecionar(n)}>
+                                    <span className="chapterItem__num">{n}</span>
+                                    <span className="chapterItem__title">{(cap === n ? titulo : titulos[n]) || Uword.semTitulo}</span>
+                                    <span
+                                        className={`chapterItem__state ${Number(prontos[n]) === 1 ? 'pub' : ''}`}
+                                        title={Number(prontos[n]) === 1 ? Uword.publicado : Uword.rascunho}
+                                    />
+                                </button>
+                            </li>
+                        ))}
+                    </ol>
+                    <button type="button" className="btn soft addChapter" onClick={novoCapitulo} disabled={ocupado || !info}>
+                        <Plus aria-hidden="true" />{Uword.novo}
+                    </button>
+                </aside>
 
-            {info && info.nome ? <Paginas
-                idLivro={idLivro}
-                info={info}
-                setContent={setContent}
-                cap={cap}
-                setTitulo={setTitulo}
-                titulo={titleCap}
-                selected={capSelected}
-                sinopse={Sinopse} /> : null}
+                <main className="writeMain">
+                    <div className="paperBar">
+                        <span className="paperBar__label">
+                            {cap === 0 ? Uword.sinopse : `${Uword.cap} ${cap}`}
+                            <span className="paperBar__words">· {palavras} {Uword.palavras}</span>
+                        </span>
+                        {cap !== 0 ? (
+                            <div className="paperBar__actions">
+                                <label className="inlineSwitch" title={Uword.publicarDica}>
+                                    <input type="checkbox" role="switch" checked={publicado} onChange={alternarPublicado} />
+                                    <span className="switch" aria-hidden="true" />
+                                    {Uword.publicar}
+                                </label>
+                                <button type="button" className="iconBtn danger" onClick={() => setConfirmar(true)} aria-label={Uword.excluir} title={Uword.excluir}>
+                                    <Trash2 aria-hidden="true" />
+                                </button>
+                            </div>
+                        ) : null}
+                    </div>
 
-            <BtFloat />
+                    <article className="paper">
+                        {cap === 0 ? (
+                            <div className="paper__head">
+                                <h1 className="paper__title">{Uword.sinopse}</h1>
+                                <p className="paper__hint">{Uword.sinopseDica}</p>
+                            </div>
+                        ) : (
+                            <input
+                                className="paper__title"
+                                type="text"
+                                maxLength={100}
+                                value={titulo}
+                                placeholder={Uword.tituloPlaceholder}
+                                aria-label={Uword.tituloPlaceholder}
+                                onChange={(e) => { setTitulo(e.target.value); atual.current.titulo = e.target.value; marcarSujo(); }}
+                            />
+                        )}
+                        {info ? (
+                            <JoditEditor
+                                key={editorKey}
+                                value={htmlInicial}
+                                config={config}
+                                onChange={(html) => {
+                                    if (html === atual.current.html) return;
+                                    atual.current.html = html;
+                                    setPalavras(contaPalavras(html));
+                                    // O editor normaliza o HTML logo ao abrir; isso não é edição
+                                    if (Date.now() - abertoEm.current > 600) marcarSujo();
+                                }}
+                            />
+                        ) : null}
+                    </article>
+                </main>
+            </div>
+
+            <ConfirmDialog
+                open={confirmar}
+                danger
+                title={Uword.excluirTitulo}
+                text={Uword.excluirTexto}
+                confirmLabel={Uword.excluirConfirmar}
+                cancelLabel={Uword.cancelar}
+                onConfirm={excluir}
+                onCancel={() => setConfirmar(false)}
+            />
         </div>
     );
-
 }

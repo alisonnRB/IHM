@@ -3,18 +3,30 @@
         "seguir": "FOLLOW",
         "seguindo": "FOLLOWING",
         "generos": "FAVORITE GENRES",
-        "livros": "BOOKS"
+        "livros": "BOOKS",
+        "noMore": "No more posts",
+        "noMoreLivros": "No more books",
+        "semLivros": "No published books yet.",
+        "semPublis": "No posts yet."
     },
     "pt": {
         "seguir": "SEGUIR",
         "seguindo": "SEGUINDO",
         "generos": "GÊNEROS FAVORITOS",
-        "livros": "LIVROS"
+        "livros": "LIVROS",
+        "noMore": "Não há mais publicações",
+        "noMoreLivros": "Não há mais livros",
+        "semLivros": "Nenhum livro publicado ainda.",
+        "semPublis": "Nenhuma publicação ainda."
     },
     "es": {
-        "seguir": "SEGUINDO",
-        "seguindo": "SEGUIENTE",
+        "seguir": "SEGUIR",
+        "seguindo": "SIGUIENDO",
         "generos": "GÉNEROS FAVORITOS",
-        "livros": "LIBROS"
+        "livros": "LIBROS",
+        "noMore": "No hay más publicaciones",
+        "noMoreLivros": "No hay más libros",
+        "semLivros": "Aún no hay libros publicados.",
+        "semPublis": "Aún no hay publicaciones."
     }
 }

@@ -1,346 +1,479 @@
-.abinha{
-    position: absolute;
-    height: 80px;
-    width: 160px;
-    top: -43px;
-    left: 45.2%;
-    object-fit: fill;
-    border-bottom-right-radius: 100%;
-    border-bottom-left-radius: 100%;
-    cursor: pointer;
-    animation: abre 0.7s cubic-bezier(0.25, 0.90, 0.10, 1);
+/* Tela de escrita: sumário à esquerda e uma "folha" centralizada para o texto */
+
+.writePage {
+    background-color: var(--surface-2);
 }
-.boxAttBook{
-    height: 100vh;
-    width: 100vw;
-    display: block;
+
+[data-theme='dark'] .writePage {
     background-color: var(--background);
-
 }
 
-#content-aba .noIMAGE{
-    background-color: white;
-    height: 60%;
-    width: 65%;
+/* Status de salvamento no subtítulo da barra */
+.saveStatus {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.saveStatus svg {
+    width: 14px;
+    height: 14px;
+}
+
+.saveStatus.salvo svg {
+    color: #1F9D6B;
+}
+
+.saveStatus.erro {
+    color: var(--danger);
+}
+
+.saveStatus .dotPending {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #E5A50A;
+}
+
+.spin {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.writeLayout {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    align-items: start;
+    min-height: calc(100dvh - 68px);
+}
+
+/* ---------- Sumário ---------- */
+
+.chapterNav {
+    position: sticky;
+    top: 68px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    height: calc(100dvh - 68px);
+    padding: 22px 16px;
+    box-sizing: border-box;
+    overflow-y: auto;
+    background-color: var(--surface);
+    border-right: 1px solid var(--line);
+}
+
+.chapterNav__book {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.chapterNav__cover {
+    width: 120px;
+    aspect-ratio: 2 / 3;
     border-radius: 10px;
+    overflow: hidden;
+    background: linear-gradient(160deg, var(--brand-600), var(--brand-700));
+    box-shadow: var(--card-shadow);
     display: flex;
     align-items: center;
     justify-content: center;
-    word-break: break-all;
 }
 
-.tela{
-    height: 69.3%;
-    display: flex;
-    flex-direction: block;
+.chapterNav__cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
-.infosDoLivro{
-    display: inline-block;
-    background-color: var(--card-edita-livro);
-    color: white;
-    height: 16%;
+
+.chapterNav__cover span {
+    padding: 10px;
+    color: #FFFFFF;
+    font-family: var(--font-read);
+    font-weight: 700;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.chapterNav__meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: var(--muted);
+}
+
+.chapterNav__label {
+    margin: 6px 8px 4px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.chapterNav__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.chapterItem {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    padding: 6px 10px;
+    box-sizing: border-box;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.9rem;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color var(--speed), color var(--speed);
+}
+
+.chapterItem:hover {
+    background-color: var(--nav-hover);
+}
+
+.chapterItem.on {
+    background-color: var(--nav-active-bg);
+    color: var(--nav-active);
+    font-weight: 600;
+}
+
+.chapterItem__num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background-color: var(--surface-2);
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.chapterItem.on .chapterItem__num {
+    background-color: var(--brand-600);
+    color: #FFFFFF;
+}
+
+.chapterItem__num svg {
+    width: 15px;
+    height: 15px;
+}
+
+.chapterItem__title {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Bolinha: verde = publicado, contorno = rascunho */
+.chapterItem__state {
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 1.5px solid color-mix(in srgb, var(--muted) 70%, transparent);
+}
+
+.chapterItem__state.pub {
+    border-color: #1F9D6B;
+    background-color: #1F9D6B;
+}
+
+.addChapter {
+    margin-top: 10px;
+    width: 100%;
+}
+
+/* ---------- Folha ---------- */
+
+.writeMain {
+    min-width: 0;
+    padding: 24px 32px 80px;
+    box-sizing: border-box;
+}
+
+.paperBar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-}
-.infosDoLivro .boxLogo{
-    height: 85%;
-    width: 6.5%;
-    margin-left: 1%;
-    object-fit: fill;
-}
-.infosDoLivro p{
-    font-size: 3em;
-    font-weight: 900;
-    position: relative;
-    margin-right: 30px;
+    gap: 12px;
+    max-width: 820px;
+    min-height: 40px;
+    margin: 0 auto 12px;
 }
 
-#content-aba{
-    position: fixed;
-    z-index: 200;
-    height: 100vh;
-    width: 100vw;
+.paperBar__label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--brand-700);
+}
+
+[data-theme='dark'] .paperBar__label {
+    color: var(--nav-active);
+}
+
+.paperBar__words {
+    margin-left: 6px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--muted);
+}
+
+.paperBar__actions {
     display: flex;
-    justify-content: center;
-}
-#content-aba .caixa-aba{
-    border: 1px solid var(--borda);
-    border-top: none;
-    border-bottom-left-radius: 5px;
-    border-bottom-right-radius: 5px;
-    box-shadow: 0px 0px 20px 0px #087f975d;
-    background-color: var(--card-edita-livro);
-    height: 500px;
-    width: 500px;
-    display: block;
-    z-index: 10;
-    animation: abre 1s ease;
-}
-#content-aba .caixa-aba.abrir,
-.abinhaFecha.abir{
-    animation: abre 1s ease;
-}
-#content-aba .caixa-aba.fechar,
-#content-aba .abinhaFecha.fechar{
-    animation: fechar 1s ease;
-}
-#content-aba .abinhaFecha{
-    position: absolute;
-    z-index: 10;
-    top: 440px;
-    left: 41vw;
-    height: 100px;
-    width: 200px;
-    object-fit: fill;
-    animation: abre 1s ease;
+    align-items: center;
+    gap: 8px;
 }
 
-#content-aba .link{
-    height: 100%;
-    width: 45px;
-}
-#content-aba .caixa-aba span{
-    height: 13%;
-}
-#content-aba .caixa-aba span:first-child .link img{
+.inlineSwitch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 12px 0 8px;
+    border-radius: var(--radius-pill);
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    font-size: 0.85rem;
+    font-weight: 600;
     cursor: pointer;
-    height: 60px;
-    width: 60px;
 }
-#content-aba .caixa-aba .boxNAME{
-    height: 12%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.8em;
-    font-weight: 900;
-    color: white;
+
+.inlineSwitch input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
 }
-#content-aba .caixa-aba .caixa-info{
-    height: 75%;
+
+.inlineSwitch .switch {
+    width: 36px;
+    height: 20px;
+}
+
+.inlineSwitch .switch::after {
+    width: 14px;
+    height: 14px;
+}
+
+.inlineSwitch input:checked + .switch {
+    background-color: #1F9D6B;
+}
+
+.inlineSwitch input:checked + .switch::after {
+    transform: translateX(16px);
+}
+
+.inlineSwitch input:focus-visible + .switch {
+    outline: 2px solid var(--brand-600);
+    outline-offset: 2px;
+}
+
+.iconBtn.danger {
+    color: var(--muted);
+}
+
+.iconBtn.danger:hover {
+    color: var(--danger);
+    background-color: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+
+.paper {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 40px 56px 48px;
+    box-sizing: border-box;
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--card-shadow);
+}
+
+.paper__head {
+    margin-bottom: 18px;
+}
+
+.paper__title {
+    display: block;
     width: 100%;
-}
-.caixa-info .boxIMG{
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
-    width: 50%;
-}
-.caixa-info .boxIMG img{
-    height: 60%;
-    width: 65%;
-    border-radius: 10px;
-}
-.caixa-info .boxGEN{
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
-    width: 50%;
-}
-.caixa-info .boxGEN .DisplayG{
-    height: 60%;
-    width: 90%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-evenly;
-}
-.caixa-info .boxGEN .DisplayG .gender{
-    cursor: inherit;
-    color: white;
-    height: 17%;
-    min-width: 80%;
+    margin: 0 0 18px;
+    padding: 0;
     border: none;
-    background-color: var(--genero-edita-livro);
-    font-size: 0.8em;
-    font-weight: bolder;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font-read);
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.25;
 }
-.boxIMG #classifica{
-    border-radius: 2px;
+
+.paper__head .paper__title {
+    margin-bottom: 4px;
+}
+
+.paper__title::placeholder {
+    color: color-mix(in srgb, var(--muted) 60%, transparent);
+}
+
+.paper__title:focus {
+    outline: none;
+}
+
+.paper__hint {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+/* Editor (Jodit) integrado à folha */
+.paper .jodit-container:not(.jodit_inline) {
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+}
+
+.paper .jodit-toolbar__box:not(:empty) {
     position: relative;
-    bottom: 26%;
-    left: 27px;
-    height: 30px;
-    width: 30px;
+    border: 1px solid var(--line) !important;
+    border-radius: 12px !important;
+    background-color: var(--surface-2) !important;
+    margin-bottom: 12px;
+    overflow: hidden;
 }
 
-@media (max-width: 576px) and (orientation: portrait) {
-    /* Estilos para dispositivos com largura máxima de 576px (ex: smartphones em modo retrato) */
-    .abinha{
-        left: 32%;
+.paper .jodit-toolbar__box .jodit-toolbar-editor-collection::after {
+    background-color: transparent !important;
+}
+
+.paper .jodit-workplace {
+    background: transparent !important;
+}
+
+.paper .jodit-wysiwyg {
+    padding: 8px 2px !important;
+    color: var(--text);
+    font-family: var(--font-read);
+    font-size: 1.12rem;
+    line-height: 1.8;
+    overflow-wrap: break-word;
+}
+
+.paper .jodit-wysiwyg p {
+    margin: 0 0 1em;
+}
+
+.paper .jodit-placeholder {
+    padding: 8px 2px !important;
+    font-family: var(--font-read);
+    font-size: 1.12rem;
+    color: var(--muted) !important;
+}
+
+/* ---------- Responsivo ---------- */
+
+@media (max-width: 960px) {
+    .writeLayout {
+        grid-template-columns: minmax(0, 1fr);
     }
-    .infosDoLivro .boxLogo{
+
+    /* Sumário vira uma faixa horizontal rolável abaixo da barra */
+    .chapterNav {
+        position: sticky;
+        top: 68px;
+        z-index: 20;
+        flex-direction: row;
+        align-items: center;
+        height: auto;
+        padding: 10px 12px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+        scrollbar-width: none;
+    }
+
+    .chapterNav::-webkit-scrollbar {
         display: none;
     }
 
-    .infosDoLivro{
-        justify-content: center;
-    }
-
-    #content-aba .caixa-aba{
-        height: 400px;
-        width: 90vw;
-    }
-
-    #content-aba .abinhaFecha{
-        top: 340px;
-        left: 25vw;
-        height: 100px;
-        width: 200px;
-    }
-}
-
-
-@media (max-width: 768px) and (orientation: landscape) {
-    .infosDoLivro .boxLogo{
+    .chapterNav__book,
+    .chapterNav__label {
         display: none;
     }
-    .abinha{
-        left: 40%;
-    }
-    .infosDoLivro{
-        height: 100px;
-        justify-content: center;
+
+    .chapterNav__list {
+        flex-direction: row;
+        gap: 6px;
     }
 
-    #content-aba .caixa-aba{
-        height: 90vh;
-        width: 55vw;
+    .chapterItem {
+        width: auto;
+        max-width: 220px;
+        min-height: 38px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-pill);
+        padding: 4px 12px 4px 6px;
     }
 
-    #content-aba .abinhaFecha{
-        top: calc(90vh - 45px);
-        left: 35vw;
-        height: 80px;
-        width: 180px;
-    }
-}
-
-
-
-@media (min-width: 769px) and (max-width: 992px) and (orientation: landscape){
-    .infosDoLivro .boxLogo{
-        display: none;
-    }
-    .abinha{
-        left: 40%;
-    }
-    .infosDoLivro{
-        height: 100px;
-        justify-content: center;
+    .addChapter {
+        width: auto;
+        margin: 0 0 0 6px;
+        flex: 0 0 auto;
     }
 
-    #content-aba .caixa-aba{
-        height: 90vh;
-        width: 55vw;
+    .writeMain {
+        padding: 16px 12px 64px;
     }
 
-    #content-aba .abinhaFecha{
-        top: calc(90vh - 45px);
-        left: 35vw;
-        height: 80px;
-        width: 180px;
+    .paper {
+        padding: 24px 20px 32px;
+    }
+
+    .paper__title {
+        font-size: 1.6rem;
     }
 }
 
-@media (min-width: 769px) and (max-width: 992px) {
-    .infosDoLivro .boxLogo{
-        height: 130px;
-        width: 130px;
-    }
-    #content-aba .abinhaFecha{
-        left: 37vw;
-    }
+/* O tema escuro do Jodit pinta a área de texto de cinza: deixa a folha aparecer */
+.paper .jodit_theme_dark .jodit-wysiwyg,
+.paper .jodit_theme_dark .jodit-workplace,
+.paper .jodit_theme_dark.jodit-container:not(.jodit_inline) {
+    background-color: transparent !important;
+    color: var(--text) !important;
 }
 
-@media (min-width: 577px) and (max-width: 768px) {
-    /* Estilos para tablets maiores e dispositivos em modo paisagem */
-    .infosDoLivro .boxLogo{
-        height: 130px;;
-        width: 130px;
-    }
-
+.paper .jodit_theme_dark .jodit-toolbar__box:not(:empty) {
+    background-color: var(--surface-2) !important;
 }
 
-@media (min-width: 993px) and (max-width: 1200px) {
-    /* Estilos para tablets maiores e dispositivos em modo paisagem */
-    .infosDoLivro .boxLogo{
-        height: 130px;;
-        width: 130px;
-    }
+.paper .jodit_theme_dark .jodit-toolbar-button__button,
+.paper .jodit_theme_dark .jodit-toolbar-button__trigger {
+    color: var(--text);
 }
-
-@keyframes abre{
-    to{
-        transform: translateY(0);
-    }
-    from{
-        transform: translateY(-500px);
-    }
-}
-@keyframes fechar{
-    to{
-        transform: translateY(-500px);
-    }
-    from{
-        transform: translateY(0);
-    }
-}
-
-@media (max-width: 1600px) and (min-width: 1366px) {
-    #content-aba .abinhaFecha {
-        left: 90px;
-    }
-}
-
-@media (max-width: 1920px) and (min-width: 1440px) {
-    /*estilo pra computadores com até 1920px*/
-   #content-aba .abinhaFecha{
-    left: 850px;
-   }
-   .infosDoLivro .boxLogo{
-    width: 8%;
-   }
-}
-
-
-
-@media (min-width: 1900px) {
-    /*estilo pra computadores com até 2560px*/
-    #content-aba .abinhaFecha{
-        position: absolute;
-        z-index: 10;
-        top: 440px;
-        left: 46.2%;
-        height: 100px;
-        width: 200px;
-        object-fit: fill;
-        animation: abre 1s ease;
-    }
-
-    .abinha{
-        position: absolute;
-        height: 80px;
-        width: 160px;
-        top: -43px;
-        left: 47%;
-        object-fit: fill;
-        border-bottom-right-radius: 100%;
-        border-bottom-left-radius: 100%;
-        cursor: pointer;
-        animation: abre 0.7s cubic-bezier(0.25, 0.90, 0.10, 1);
-    }
-
-    .infosDoLivro .boxLogo{
-        height: 85%;
-        width: 5%;
-        margin-left: 1%;
-        object-fit: fill;
-    }
-
-}
-

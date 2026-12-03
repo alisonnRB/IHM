@@ -1,207 +1,379 @@
-.TelaBusca {
-    width: 100%;
-    height: 100%;
-    display: block;
-}
+/* Busca de pessoas */
 
-.TelaBusca #titlePerfil {
-    margin: auto;
-    margin-bottom: -100px;
-    width: 300px;
-}
-
-.TelaBusca .boxLivros #searchText {
-    width: 74%;
-    background-color: var(--barra-busca);
-    color: var(--letra);
-}
-
-.TelaBusca .searchUSER {
-    height: 100px;
-    width: 100%;
+.peoplePage {
     display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
+    flex-direction: column;
+    gap: 16px;
+    width: min(960px, calc(100% - 32px));
+    margin: 32px auto 0;
+    padding-bottom: 120px;
+    box-sizing: border-box;
 }
 
-.TelaBusca .pessoasBOX {
-    width: 100%;
-    min-height: 80%;
-    display: block;
-    margin-top: 30px;
-    padding-bottom: 50px;
-}
-
-.BoxCardPessoas {
-    height: 110px;
+.peoplePage__head {
     display: flex;
-    justify-content: center;
-
-    animation: surge 2s ease;
+    flex-direction: column;
+    gap: 6px;
+    animation: peopleIn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-
-.cardPessoa {
-    padding-top: 10px;
-    height: 100%;
-    width: 80%;
-    border-bottom: solid 1px #B2B2B2;
-}
-
-.cardPessoa #perfilPessoa {
-    width: 80px;
-    height: 100%;
+.peoplePage__head h1 {
     display: flex;
     align-items: center;
-    justify-content: center;
+    gap: 10px;
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 750;
+    letter-spacing: -0.01em;
+    color: var(--text);
 }
 
-.cardPessoa #perfilPessoa img {
-    height: 80px;
-    width: 80px;
+.peoplePage__head h1 svg {
+    width: 26px;
+    height: 26px;
+    color: var(--brand-600);
+}
+
+.peoplePage__head p {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--muted);
+}
+
+@keyframes peopleIn {
+    from { opacity: 0; translate: 0 8px; }
+}
+
+/* Campo de busca */
+.peopleSearch {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 54px;
+    margin-top: 4px;
+    border-radius: 999px;
+    background-color: var(--surface);
+    border: 1.5px solid var(--line);
+    box-shadow: var(--card-shadow);
+    transition: border-color var(--speed, 0.2s), box-shadow var(--speed, 0.2s);
+}
+
+.peopleSearch:focus-within {
+    border-color: var(--brand-600);
+    box-shadow: 0 0 0 4px var(--brand-soft), var(--card-shadow);
+}
+
+.peopleSearch__icon {
+    position: absolute;
+    left: 20px;
+    width: 20px;
+    height: 20px;
+    color: var(--muted);
+    pointer-events: none;
+}
+
+.peopleSearch:focus-within .peopleSearch__icon {
+    color: var(--brand-600);
+}
+
+.peopleSearch input {
+    flex: 1;
+    height: 100%;
+    min-width: 0;
+    padding: 0 52px 0 52px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 1rem;
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+.peopleSearch input::placeholder {
+    color: var(--muted);
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+/* esconde o "x" nativo do type=search (usamos o nosso) */
+.peopleSearch input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.peopleSearch__clear {
+    position: absolute;
+    right: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background-color: var(--surface-2);
+    color: var(--muted);
+    cursor: pointer;
+    transition: background-color var(--speed, 0.2s), color var(--speed, 0.2s);
+}
+
+.peopleSearch__clear:hover {
+    background-color: var(--brand-soft);
+    color: var(--brand-600);
+}
+
+.peopleSearch__clear svg {
+    width: 17px;
+    height: 17px;
+}
+
+.peoplePage__count {
+    min-height: 1.2em;
+    margin: 6px 4px 0;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+/* Grade de cartões */
+.peopleGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr));
+    gap: 12px;
+}
+
+.personCard {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 84px;
+    padding: 14px 14px 14px 16px;
+    box-sizing: border-box;
+    border-radius: 20px;
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--card-shadow);
+    animation: peopleIn 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 25ms);
+    transition: border-color var(--speed, 0.2s), transform 0.2s ease;
+}
+
+.personCard:not(.skeleton):hover {
+    border-color: color-mix(in srgb, var(--brand-600) 35%, var(--line));
+    transform: translateY(-2px);
+}
+
+.personCard__link {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: 1;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+}
+
+.personCard__info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.personCard__name {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.personCard__link:hover .personCard__name {
+    color: var(--brand-600);
+}
+
+.personCard__meta {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    font-size: 0.82rem;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.personCard__meta img {
+    width: auto;
+    height: 16px;
+    margin-right: 2px;
+}
+
+.personCard__meta b {
+    font-weight: 700;
+    color: var(--text);
+}
+
+.personCard__follow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background-color: var(--brand-600);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--brand-600) 30%, transparent);
+    transition: background-color var(--speed, 0.2s), color var(--speed, 0.2s), box-shadow var(--speed, 0.2s), filter var(--speed, 0.2s);
+}
+
+.personCard__follow:not(:disabled):hover {
+    filter: brightness(1.08);
+}
+
+.personCard__follow.on {
+    background-color: transparent;
+    color: var(--text);
+    box-shadow: inset 0 0 0 1.5px var(--line);
+}
+
+.personCard__follow.on:not(:disabled):hover {
+    filter: none;
+    background-color: var(--brand-soft);
+}
+
+.personCard__follow:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.personCard__follow svg {
+    width: 16px;
+    height: 16px;
+}
+
+.personCard__you {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    height: 28px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background-color: var(--brand-soft);
+    color: var(--brand-600);
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+/* Carregando */
+.personCard.skeleton .sk {
+    display: block;
+    background: linear-gradient(90deg, var(--surface-2) 25%, var(--line) 50%, var(--surface-2) 75%);
+    background-size: 200% 100%;
+    animation: peopleShimmer 1.2s linear infinite;
+}
+
+.personCard.skeleton .sk--avatar {
+    width: 56px;
+    height: 56px;
     border-radius: 50%;
 }
 
-.cardPessoa .infosPessoa {
-    height: 100%;
-    width: 100%;
+.personCard.skeleton .sk--line {
+    width: 55%;
+    height: 14px;
+    border-radius: 7px;
 }
 
-.cardPessoa .infosPessoa .nomePessoa {
-    height: 30%;
-    align-items: center;
-    font-weight: 2em;
-    font-size: 1.3em;
-    color: var(--letra);
+@keyframes peopleShimmer {
+    to { background-position: -200% 0; }
 }
 
-.cardPessoa .infosPessoa .nomePessoa {
-    height: 40%;
-    align-items: center;
-}
-
-#searchImg.dark{
-    background-image: url('../../../imgs/lupa-dark.png');
-}
-
-.cardPessoa .infosPessoa .catPessoa {
-    height: 60%;
-}
-
-.cardPessoa .infosPessoa .catPessoa .categoria {
-    height: 100%;
-    width: 20%;
+/* Nada encontrado */
+.peopleEmpty {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    color: var(--letra);
+    gap: 12px;
+    padding: 48px 24px;
+    border-radius: 24px;
+    border: 1.5px dashed var(--line);
+    color: var(--muted);
+    text-align: center;
 }
 
-.cardPessoa .infosPessoa .catPessoa .opSeguir {
-    height: 100%;
-    width: 20%;
-    display: flex;
-    align-items: start;
-    color: var(--letra-g);
+.peopleEmpty svg {
+    width: 36px;
+    height: 36px;
+    color: var(--brand-600);
 }
 
-.cardPessoa .infosPessoa .catPessoa .opSeguir p {
+.peopleEmpty p {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.peopleEmpty__btn {
+    height: 36px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background-color: var(--brand-soft);
+    color: var(--brand-600);
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 700;
     cursor: pointer;
 }
 
-#medalhaC {
-    height: 20px;
-    width: 40px;
+.peoplePage__end {
+    margin: 8px 0 0;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--muted);
 }
 
-@media (max-width: 576px) {
-    /* Estilos para dispositivos com largura máxima de 576px (ex: smartphones em modo retrato) */
-
-    .TelaBusca #titlePerfil {
-        display: none;
+@media (max-width: 640px) {
+    .peoplePage {
+        width: calc(100% - 24px);
+        margin-top: 18px;
+        gap: 12px;
     }
 
-    .cardPessoa .infosPessoa .catPessoa .categoria {
-        width: 50%;
+    .peoplePage__head h1 {
+        font-size: 1.3rem;
     }
 
-}
-
-@media (min-width: 577px) and (max-width: 768px) {
-    /* Estilos para dispositivos com largura entre 577px e 768px (ex: smartphones em modo paisagem e tablets) */
-
-    .TelaBusca #titlePerfil {
-        display: none;
+    .peoplePage__head p {
+        font-size: 0.88rem;
     }
 
-    .cardPessoa .infosPessoa .catPessoa .categoria {
-        width: 50%;
+    .peopleSearch {
+        height: 50px;
     }
 
-}
-
-@media (min-width: 769px) and (max-width: 992px) {
-    .TelaBusca #titlePerfil {
-        display: none;
+    .peopleGrid {
+        grid-template-columns: 1fr;
+        gap: 10px;
     }
 
-    .cardPessoa .infosPessoa .catPessoa .categoria{
-        width: 50%;
+    .personCard {
+        min-height: 76px;
+        padding: 12px;
     }
 }
 
-
-@media (min-width: 993px) and (max-width: 1200px) {
-    /* Estilos para tablets maiores e dispositivos em modo paisagem */
-    .TelaBusca #titlePerfil {
-        display: none;
-    }
-
-
-}
-
-
-@media (max-width: 1920px) and (min-width: 1440px) {
-    /*estilo pra computadores com até 1920px*/
-    .TelaBusca #titlePerfil {
-         
-        margin-bottom: -100px;
-        width: 300px;
-    }
-}
-
-@media (min-width: 1900px) {
-    /*estilo pra computadores com até 2560px*/
-    .TelaBusca #titlePerfil {
-        margin-bottom: -100px;
-        width: 300px;
-    }
-
-
-}
-
-
-@media (max-width: 1600px) and (min-width: 1366px) {
-    .TelaBusca #titlePerfil {
-        margin: auto;
-    }
-}
-
-@media (max-width: 768px) and (orientation: landscape){
-    #notMore {
-        font-size: 2em;
-    }
-    #notFound {
-        font-size: 2em;
-        text-align: center;
-    }
-}
-@media (min-width: 769px) and (max-width: 1200px) and (orientation: landscape){
-    #notMore {
-        font-size: 4em;
-    }
-    #notFound {
-        font-size: 4em;
-        text-align: center;
-    }
+@media (prefers-reduced-motion: reduce) {
+    .peoplePage__head,
+    .personCard { animation: none; }
 }

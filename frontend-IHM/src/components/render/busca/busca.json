@@ -1,20 +1,32 @@
 {
     "en": {
-        "title": "USERS",
-        "buscar": "SEARCH",
-        "not": "We didn't find anyone :/",
-        "noMore": "There are no more users"
+        "title": "People",
+        "subtitulo": "Find readers and writers to follow and chat with.",
+        "buscar": "Search by name",
+        "limpar": "Clear search",
+        "sugestoes": "Most followed in the community",
+        "resultados": "Results for “{q}”",
+        "not": "We didn't find anyone with that name.",
+        "noMore": "That's everyone!"
     },
     "pt": {
-        "title": "USUÁRIOS",
-        "buscar": "BUSCAR",
-        "not": "Não encontramos Ninguém :/",
-        "noMore": "Não há mais usuários"
+        "title": "Pessoas",
+        "subtitulo": "Encontre leitores e escritores para seguir e conversar.",
+        "buscar": "Buscar pelo nome",
+        "limpar": "Limpar busca",
+        "sugestoes": "Mais seguidos da comunidade",
+        "resultados": "Resultados para “{q}”",
+        "not": "Não encontramos ninguém com esse nome.",
+        "noMore": "Você viu todo mundo!"
     },
     "es": {
-        "title": "USUARIOS",
-        "buscar": "BUSCAR",
-        "not": "No encontramos a nadie :/",
-        "noMore": "No hay mas usuarios"
+        "title": "Personas",
+        "subtitulo": "Encuentra lectores y escritores para seguir y conversar.",
+        "buscar": "Buscar por nombre",
+        "limpar": "Limpiar búsqueda",
+        "sugestoes": "Los más seguidos de la comunidad",
+        "resultados": "Resultados para “{q}”",
+        "not": "No encontramos a nadie con ese nombre.",
+        "noMore": "¡Ya viste a todos!"
     }
 }

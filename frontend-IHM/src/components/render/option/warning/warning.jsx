@@ -1,61 +1,62 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { TriangleAlert } from 'lucide-react';
 import './warning.css';
 
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-
 import api from '../../../../backend/controler/api_DellConta';
+import { clearLocalSession, login, pendingAccountDeletion } from '../../../../auth/oidc';
+import { getIdioma } from '../../../../backend/session';
 
 import words from './warning.json';
 
-export default function Warning(props) {
+/** Confirmação para excluir a conta. */
+export default function Warning({ setAbre }) {
+    const Uword = words[getIdioma()] || words.en;
     const navigate = useNavigate();
-    const [senha, setSenha] = useState('');
-    const [message, setmessage] = useState('');
+    const [message, setMessage] = useState('');
+    const [enviando, setEnviando] = useState(false);
+    const cancelarRef = useRef(null);
 
-    const [Uword, setUword] = useState("en");
+    const fechar = () => { if (!enviando) setAbre(false); };
 
     useEffect(() => {
-        select_idioma();
-    }, [])
-
-    const select_idioma = () => {
-        let idi = localStorage.getItem('idioma');
-        if (!idi || (idi != "pt" && idi != "en" && idi != "es")) {
-            idi = "en";
-        }
-        let word = words[idi];
-        setUword(word);
-    }
+        cancelarRef.current?.focus();
+        const esc = (e) => { if (e.key === 'Escape') fechar(); };
+        document.addEventListener('keydown', esc);
+        return () => document.removeEventListener('keydown', esc);
+    }); // eslint-disable-line react-hooks/exhaustive-deps
 
     const Dell = async () => {
-        const resposta = await api.enviar(senha);
+        setEnviando(true);
+        setMessage('');
+        const resposta = await api.enviar();
         if (resposta.ok) {
-            sessionStorage.clear();
-            localStorage.clear();
+            await clearLocalSession();
             navigate('/');
-        } else {
-            setmessage(resposta.informacoes);
+            return;
         }
-    }
+        if (resposta.informacoes === 'reauth_required') {
+            // Confirmação de identidade pelo provedor (max_age=0); a exclusão termina no /callback
+            pendingAccountDeletion.mark();
+            await login({ reauth: true });
+            return;
+        }
+        setMessage(typeof resposta.informacoes === 'string' ? resposta.informacoes : Uword.erro);
+        setEnviando(false);
+    };
 
     return (
-        <div className='boxWarning'>
-
-            <div className='warning'>
-                <div className='titleWarning'>
-                    {Uword.confirmar}
+        <div className='boxWarning' onMouseDown={(e) => { if (e.target === e.currentTarget) fechar(); }}>
+            <div className='warning' role='alertdialog' aria-modal='true' aria-labelledby='warnTitle' aria-describedby='warnText'>
+                <span className='warning__icon' aria-hidden='true'><TriangleAlert /></span>
+                <h2 id='warnTitle'>{Uword.titulo}</h2>
+                <p id='warnText'>{Uword.confirmar}</p>
+                {message ? <p className='warning__msg' role='alert'>{message}</p> : null}
+                <div className='warningBts'>
+                    <button type='button' ref={cancelarRef} className='Wbt canc' onClick={fechar} disabled={enviando}>{Uword.cancelar}</button>
+                    <button type='button' className='Wbt dell' onClick={Dell} disabled={enviando}>{enviando ? Uword.excluindo : Uword.excluir}</button>
                 </div>
-                <div className='inputBox'>
-                    <input type='text' value={senha} onChange={(e) => { setSenha(e.target.value) }} className='wPass' />
-                    <span className='wMSG'>{message}</span>
-                </div>
-                <span className='warningBts'>
-                    <button className='Wbt canc' onClick={() => { props.setAbre(false) }}>{Uword.cancelar}</button>
-                    <button className='Wbt dell' onClick={() => { Dell() }}>{Uword.excluir}</button>
-                </span>
             </div>
-
         </div>
     );
 }

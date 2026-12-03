@@ -1,160 +1,222 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  Settings, Sun, Moon, Languages, Check, Volume2, VolumeX, KeyRound, LogOut,
+  Trash2, ChevronRight, Palette, ShieldCheck, TriangleAlert, UserRound,
+} from 'lucide-react';
 import './option.css';
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 
-import sol from '../../../imgs/sol.png';
-import solD from '../../../imgs/sol-dark.png';
-
-import lua from '../../../imgs/lua.png';
-import luaD from '../../../imgs/lua-dark.png';
-
-import api from "../../../backend/controler/api_newSenha";
-import verify from "../../../backend/controler/api_verificaTipo.js";
-
+import Avatar from '../../avatar/avatar.jsx';
+import api from '../../../backend/controler/api_info';
+import { getIdioma } from '../../../backend/session';
+import { changePassword, getProfile, logout } from '../../../auth/oidc';
+import { perfilUrl } from '../../../config';
+import { definirSons, sonsAtivos } from '../../../utils/som';
 
 import Warning from './warning/warning.jsx';
-import WarningG from './warningG/warning.jsx';
 import words from './option.json';
 
-//? componente que comporta as opções
+const IDIOMAS = [
+  ['pt', 'Português', 'PT'],
+  ['en', 'English', 'EN'],
+  ['es', 'Español', 'ES'],
+];
+
+/** Miniatura da interface no tema (só decoração). */
+function Preview({ tema }) {
+  return (
+    <span className={`themePreview ${tema}`} aria-hidden='true'>
+      <span className='themePreview__bar' />
+      <span className='themePreview__side' />
+      <span className='themePreview__card'>
+        <span className='themePreview__line w60' />
+        <span className='themePreview__line w40' />
+        <span className='themePreview__btn' />
+      </span>
+    </span>
+  );
+}
 
 export default function Option() {
-  const navigate = useNavigate();
-  const [typeA, setTypeA] = useState('');
+  const idioma = getIdioma();
+  const Uword = words[idioma] || words.en;
+  const tema = localStorage.getItem('tema') === 'dark' ? 'dark' : 'light';
 
-  const [tema, setTema] = useState('light');
-  const [idioma, setIdioma] = useState("en");
-
-
-  const [senhaAntiga, setSenhaAntiga] = useState('');
-  const [senhaNova, setSenhaNova] = useState('');
-  const [senhaConfirma, setSenhaConfirma] = useState('');
-  const [message, setMessage] = useState('');
-
-  const [pronto, setPronto] = useState(false);
-
-  const [abreWindow, setAbreWindow] = useState(false);
-
-  const [Uword, setUword] = useState("en");
+  const [sons, setSons] = useState(sonsAtivos);
+  const [excluir, setExcluir] = useState(false);
+  const [saindo, setSaindo] = useState(false);
+  const [conta, setConta] = useState(null);
+  const [email, setEmail] = useState('');
 
   useEffect(() => {
-    select_idioma();
-    verify_tipoConta();
-  }, [])
+    let vivo = true;
+    api.enviar('i').then((r) => { if (vivo && r.ok) setConta(r.informacoes); });
+    getProfile().then((p) => { if (vivo && p?.email) setEmail(p.email); }).catch(() => {});
+    return () => { vivo = false; };
+  }, []);
 
-  const select_idioma = () => {
-    let idi = localStorage.getItem('idioma');
-    if (!idi || (idi != "pt" && idi != "en" && idi != "es")) {
-      idi = "en";
-    }
-    let word = words[idi];
-    setUword(word);
-  }
+  // Tema e idioma são lidos por vários componentes na montagem: recarregar aplica em tudo
+  const mudarTema = (novo) => {
+    if (novo === tema) return;
+    localStorage.setItem('tema', novo);
+    window.location.reload();
+  };
 
-  useEffect(() => {
-    qual_tema();
-    qual_idioma();
-  }, [])
+  const mudarIdioma = (novo) => {
+    if (novo === idioma) return;
+    localStorage.setItem('idioma', novo);
+    window.location.reload();
+  };
 
-  useEffect(() => {
-    if (senhaNova === senhaConfirma && senhaNova != '' && senhaConfirma != '' && senhaAntiga != '') {
-      setPronto(true);
-    } else {
-      setPronto(false);
-    }
-  }, [senhaNova, senhaConfirma, senhaAntiga]);
+  const alternarSons = () => {
+    definirSons(!sons);
+    setSons(!sons);
+  };
 
-  const qual_tema = () => {
-    let themes = localStorage.getItem('tema');
-    if (themes) {
-      setTema(themes);
-    }
-  }
+  const sair = async () => {
+    setSaindo(true);
+    try { await logout(); } finally { setSaindo(false); }
+  };
 
-  const qual_idioma = () => {
-    let idioma = localStorage.getItem('idioma');
-    if (idioma) {
-      setIdioma(idioma);
-    }
-  }
-
-  const change_idioma = (e) => {
-    let idi = e.target.value;
-    if (idi !== '' && idi != idioma) {
-      localStorage.setItem('idioma', idi);
-      window.location.reload();
-    }
-  }
-
-  const Troca_senha = async (e) => {
-    e.preventDefault();
-    const resposta = await api.enviar(senhaAntiga, senhaNova, typeA);
-    if (resposta.ok) {
-      setMessage(resposta.informacoes);
-      setSenhaAntiga('');
-      setSenhaNova('');
-      setSenhaConfirma('');
-      setPronto(false);
-    } else {
-      setMessage(resposta.informacoes);
-    }
-  }
-
-  const verify_tipoConta = async () => {
-    const resposta = await verify.enviar();
-    if (resposta.ok) {
-      setTypeA(resposta.informacoes);
-    }
-  }
+  const nome = conta?.nome || '';
 
   return (
-    <div className='option'>
-      <span id='titlePerfil' className={`${tema == 'light' ? null : 'dark'}`}>{Uword.title}</span>
+    <div className='settingsPage'>
+      <header className='settingsHead'>
+        <span className='settingsHead__icon' aria-hidden='true'><Settings /></span>
+        <div>
+          <h1>{Uword.title}</h1>
+          <p>{Uword.subtitulo}</p>
+        </div>
+      </header>
 
-      <div className='comport'>
+      {/* Conta */}
+      <Link to='/IHM/perfil' className='settingsAccount'>
+        {conta ? (
+          <Avatar src={conta.fotoPerfil ? perfilUrl(conta.fotoPerfil) : ''} nome={nome} size={56} />
+        ) : (
+          <span className='settingsAccount__skeleton' aria-hidden='true' />
+        )}
+        <span className='settingsAccount__text'>
+          <strong>{nome || ' '}</strong>
+          <small>{email || Uword.verPerfil}</small>
+        </span>
+        <span className='settingsAccount__go'>
+          <UserRound aria-hidden='true' />
+          <span className='settingsAccount__goText'>{Uword.verPerfil}</span>
+          <ChevronRight aria-hidden='true' />
+        </span>
+      </Link>
 
-        <div className="com">
-          <label htmlFor="idioma">{Uword.idioma}</label>
-          <select value={idioma} onChange={(e) => { change_idioma(e) }} name="idioma" id="idioma">
-            <option value="pt" className="idi">{Uword.PT}</option>
-            <option value="en" className="idi">{Uword.EN}</option>
-            <option value="es" className="idi">{Uword.ES}</option>
-          </select>
+      {/* Aparência */}
+      <section className='settingsCard' aria-labelledby='set-aparencia'>
+        <h2 id='set-aparencia'><Palette aria-hidden='true' />{Uword.aparencia}</h2>
+
+        <div className='settingsBlock'>
+          <div className='settingsBlock__label'>
+            <strong>{Uword.tema}</strong>
+            <small>{Uword.temaDesc}</small>
+          </div>
+          <div className='themeChoice' role='radiogroup' aria-label={Uword.tema}>
+            {[['light', Sun, Uword.claro], ['dark', Moon, Uword.escuro]].map(([valor, Icone, rotulo]) => (
+              <button
+                key={valor}
+                type='button'
+                role='radio'
+                aria-checked={tema === valor}
+                className={`themeOption ${tema === valor ? 'on' : ''}`}
+                onClick={() => mudarTema(valor)}
+              >
+                <Preview tema={valor} />
+                <span className='themeOption__name'>
+                  <Icone aria-hidden='true' />{rotulo}
+                  {tema === valor ? <Check className='themeOption__check' aria-hidden='true' /> : null}
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div className="com">
-          <label htmlFor="tema">{Uword.tema}</label>
-          <span id='tema'>
-            <img src={tema == 'light' ? sol : solD} className="tema" onClick={() => { localStorage.setItem('tema', 'light'); window.location.reload() }} style={tema === 'light' ? tema == 'light' ? { backgroundColor: '#EBECF0' } : { backgroundColor: '#023440' } : null} />
-            <img src={tema == 'light' ? lua : luaD} className="tema" onClick={() => { localStorage.setItem('tema', 'dark'); window.location.reload() }} style={tema === 'dark' ? tema == 'light' ? { backgroundColor: '#EBECF0' } : { backgroundColor: '#023440' } : null} />
+        <div className='settingsBlock'>
+          <div className='settingsBlock__label'>
+            <strong><Languages aria-hidden='true' />{Uword.idioma}</strong>
+            <small>{Uword.idiomaDesc}</small>
+          </div>
+          <div className='langChoice' role='radiogroup' aria-label={Uword.idioma}>
+            {IDIOMAS.map(([valor, nomeIdioma, sigla]) => (
+              <button
+                key={valor}
+                type='button'
+                role='radio'
+                aria-checked={idioma === valor}
+                lang={valor}
+                className={`langOption ${idioma === valor ? 'on' : ''}`}
+                onClick={() => mudarIdioma(valor)}
+              >
+                <span className='langOption__tag' aria-hidden='true'>{sigla}</span>
+                <span className='langOption__name'>{nomeIdioma}</span>
+                {idioma === valor ? <Check className='langOption__check' aria-hidden='true' /> : null}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className='settingsRow'>
+          <span className='settingsRow__icon' aria-hidden='true'>{sons ? <Volume2 /> : <VolumeX />}</span>
+          <span className='settingsRow__text'>
+            <strong id='set-sons'>{Uword.sons}</strong>
+            <small>{Uword.sonsDesc}</small>
           </span>
+          <button
+            type='button'
+            role='switch'
+            aria-checked={sons}
+            aria-labelledby='set-sons'
+            className={`settingsSwitch ${sons ? 'on' : ''}`}
+            onClick={alternarSons}
+          >
+            <span />
+          </button>
         </div>
+      </section>
 
-        <div className="com">
-          <label htmlFor="newSenha">{Uword.alterar}</label>
-          <form id="newSenha" onSubmit={pronto ? (e) => { Troca_senha(e) } : (e) => { e.preventDefault() }}>
-            <input type="password" value={senhaAntiga} onChange={(e) => { setSenhaAntiga(e.target.value) }} placeholder={Uword.atual} />
-            <input type="password" value={senhaNova} onChange={(e) => { setSenhaNova(e.target.value) }} placeholder={Uword.nova} />
-            <input type="password" value={senhaConfirma} onChange={(e) => { setSenhaConfirma(e.target.value) }} placeholder={Uword.confirma} />
+      {/* Conta e segurança */}
+      <section className='settingsCard' aria-labelledby='set-conta'>
+        <h2 id='set-conta'><ShieldCheck aria-hidden='true' />{Uword.contaSeguranca}</h2>
 
-            <span className='errorBOX' style={message == 'senha alterada' ? { color: 'green' } : null}>{message}</span>
-
-            <button type='submit' id='newSe' style={pronto ? { cursor: 'pointer', backgroundColor: '#0B637D' } : null}>{Uword.pronto}</button>
-          </form>
-        </div>
-
-        <div className="com">
-          <label htmlFor="conta">{Uword.conta}</label>
-          <span id='conta'>
-            <button id='sair' onClick={() => { sessionStorage.clear(); navigate('/') }}>{Uword.sair}</button>
-            <button id='excluir' onClick={() => { setAbreWindow(true) }}>{Uword.excluir}</button>
+        <button type='button' className='settingsRow action' onClick={() => changePassword()}>
+          <span className='settingsRow__icon' aria-hidden='true'><KeyRound /></span>
+          <span className='settingsRow__text'>
+            <strong>{Uword.alterar}</strong>
+            <small>{Uword.alterarDesc}</small>
           </span>
+          <ChevronRight className='settingsRow__chevron' aria-hidden='true' />
+        </button>
 
-          {abreWindow ? typeA == 'google' ? <WarningG setAbre={setAbreWindow} /> : <Warning setAbre={setAbreWindow} /> : null}
+        <button type='button' className='settingsRow action' onClick={sair} disabled={saindo}>
+          <span className='settingsRow__icon' aria-hidden='true'><LogOut /></span>
+          <span className='settingsRow__text'>
+            <strong>{Uword.sair}</strong>
+            <small>{Uword.sairDesc}</small>
+          </span>
+          <ChevronRight className='settingsRow__chevron' aria-hidden='true' />
+        </button>
+      </section>
+
+      {/* Zona de perigo */}
+      <section className='settingsCard danger' aria-labelledby='set-perigo'>
+        <h2 id='set-perigo'><TriangleAlert aria-hidden='true' />{Uword.perigo}</h2>
+        <div className='settingsRow'>
+          <span className='settingsRow__icon' aria-hidden='true'><Trash2 /></span>
+          <span className='settingsRow__text'>
+            <strong>{Uword.excluirTitulo}</strong>
+            <small>{Uword.excluirDesc}</small>
+          </span>
+          <button type='button' className='settingsDanger' onClick={() => setExcluir(true)}>{Uword.excluir}</button>
         </div>
+      </section>
 
-      </div>
+      {excluir ? <Warning setAbre={setExcluir} /> : null}
     </div>
   );
 }

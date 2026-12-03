@@ -13,13 +13,15 @@ import noF from '../../imgs/perfil.png';
 import words from './cardComent.json';
 
 import audioSrc from '../../sounds/curtida.mp3';
+import { perfilUrl } from '../../config';
+import { tocar } from '../../utils/som';
 
 export default function Comentarios(props) {
-    const [audio] = useState(new Audio(audioSrc));
+    const [audio] = useState(() => new Audio(audioSrc));
 
     const CurtiPlay = () => {
         if (!curtido) {
-            audio.play();
+            tocar(audio);
         }
 
     };
@@ -187,7 +189,7 @@ export default function Comentarios(props) {
 
     useEffect(() => {
         if (typeof user.fotoPerfil == "string") {
-            setFoto("https://server-ihm.onrender.com/imagens/" + user.fotoPerfil);
+            setFoto(perfilUrl(user.fotoPerfil));
         }
     }, [user.fotoPerfil]);
 

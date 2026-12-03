@@ -1,42 +1,39 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { BookOpen, Pencil, Star, ChevronRight } from "lucide-react";
 
 import MeusLivros from '../slideLivro/slideLivro.jsx';
 
-import edit from '../../../../imgs/lapis.png';
-import editD from '../../../../imgs/lapis-dark.png';
-
 export default function Caixa_livros(props) {
+    const { Uword } = props;
 
     return (
         <>
             <section className='boxMeulivro'>
-                <span className='boxTitle'>
-                    <span>
-                        <p id='titleLivro'>{props.Uword.meusLivros}</p>
-                        <Link to='/IHM/perfil/MeusLivros'><img className='edit' src={props.theme == 'light' ? edit : editD} /></Link>
-                    </span>
-                </span>
-
-                <Link to='/IHM/perfil/MeusLivros' id='link'><MeusLivros meusOrFav={'meus'} livro={props.livro} comp={'1'} /></Link>
-
+                <div className='sectionHead wide'>
+                    <h2><BookOpen aria-hidden='true' />{Uword.meusLivros}</h2>
+                    <Link to='/IHM/perfil/MeusLivros' className='pillAction sm'>
+                        <Pencil aria-hidden='true' />{Uword.gerenciar}
+                    </Link>
+                </div>
+                <Link to='/IHM/perfil/MeusLivros' id='link' aria-label={Uword.meusLivros}>
+                    <MeusLivros livro={props.livro} vazio={Uword.semLivros} />
+                </Link>
             </section>
 
             <section className='boxMeulivro'>
-                <span className='boxTitle favoo'>
-                    <span>
-                        <p id='titleLivro'>{props.Uword.meusFavoritos}</p>
-                        <Link to='/IHM/perfil/MeusFavoritos'><img className='edit' src={props.theme == 'light' ? edit : editD} /></Link>
-                    </span>
-                </span>
-
-                <Link to='/IHM/perfil/MeusFavoritos' id='link'><MeusLivros meusOrFav={'fav'} livro={props.livroF} comp={'2'} /></Link>
-
+                <div className='sectionHead wide'>
+                    <h2><Star aria-hidden='true' />{Uword.meusFavoritos}</h2>
+                    <Link to='/IHM/perfil/MeusFavoritos' className='pillAction sm'>
+                        {Uword.verTodos}<ChevronRight aria-hidden='true' />
+                    </Link>
+                </div>
+                <Link to='/IHM/perfil/MeusFavoritos' id='link' aria-label={Uword.meusFavoritos}>
+                    <MeusLivros livro={props.livroF} vazio={Uword.semFavoritos} />
+                </Link>
             </section>
 
-            <div className="space">
-
-            </div>
+            <div className="space" />
         </>
     );
 }

@@ -3,17 +3,10 @@ import './cardPost.css';
 
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { Heart, MessageCircle, Trash2 } from 'lucide-react';
 
-import curti from '../../../../imgs/core-like.png';
-import curtiT from '../../../../imgs/curtiT.png';
-import curtiD from '../../../../imgs/curti-dark.png';
-import curtiTD from '../../../../imgs/curtiN-dark.png';
 
-import opPubli from '../../../../imgs/opPubli.png';
-import lixo from '../../../../imgs/lixeira.png';
 
-import coment from '../../../../imgs/bal-coment.png';
-import comentD from '../../../../imgs/coments-dark.png';
 
 import curtida from '../../../../backend/controler/api_curtir';
 import curtiram from '../../../../backend/controler/api_buscaCurtidas';
@@ -31,13 +24,15 @@ import audioSrc from '../../../../sounds/curtida.mp3';
 import words from './cardPost.json';
 
 import noF from '../../../../imgs/perfil.png';
+import { capaUrl, perfilUrl } from '../../../../config';
+import { tocar } from '../../../../utils/som';
 
 export default function Card(props) {
-  const [audio] = useState(new Audio(audioSrc));
+  const [audio] = useState(() => new Audio(audioSrc));
 
   const CurtiPlay = () => {
     if (!curtido) {
-      audio.play();
+      tocar(audio);
     }
 
   };
@@ -49,7 +44,6 @@ export default function Card(props) {
 
   const [theme, setTheme] = useState('light');
 
-  const [hover, setHover] = useState(false);
 
   //TODo coment function 
   const [openRes, setOpenRes] = useState('');
@@ -173,7 +167,7 @@ export default function Card(props) {
           var total = votados[0] + votados[1] + votados[2] + votados[3];
 
         } else {
-          return () => { gera_enquete() };
+          return [];
         }
 
         if (en[i] && en[i] != undefined) {
@@ -256,63 +250,69 @@ export default function Card(props) {
     setUword(word);
   }
 
+  const temLink = Boolean(link && link.id);
+  const temEnquete = Boolean(enquete && enquete.quest);
+  const meu = Boolean(autor && String(id) === String(autor.id));
+  const perfilLink = autor && !meu ? `/IHM/Busca/user?id=${encodeURIComponent(JSON.stringify(autor.id))}` : '/IHM/perfil';
+
   return (
-    <>
-      <div className='cardPost'>
-        <span className='infosPost'>
+    <article className='postCard'>
+      <div className={`postCard__inner ${temLink ? 'hasBook' : ''}`}>
+        {temLink ? (
+          <Link className='postCard__book' to={`/Ler/?id=${encodeURIComponent(JSON.stringify(link.id))}`} aria-label={link.nome}>
+            {semIMG
+              ? <span className='postCard__noCover'>{link.nome}</span>
+              : <img src={capaUrl(link.imagem)} alt='' loading='lazy' />}
+          </Link>
+        ) : null}
 
-          <span className='publiUser'>
-            <img className='perfilPubli' src={autor && autor.fotoPerfil ? "https://server-ihm.onrender.com/imagens/" + autor.fotoPerfil : ""} onError={(e) => { e.target.src = noF; }} />
-            <Link to={autor && id != autor.id ? `/IHM/Busca/user?id=${encodeURIComponent(JSON.stringify(autor.id))}` : '/perfil'}><p id='nom'>{`@${autor ? autor.nome : '...'}`}</p></Link>
-          </span>
+        <div className='postCard__main'>
+          <header className='postCard__head'>
+            <Link className='postCard__author' to={perfilLink}>
+              <img src={autor && autor.fotoPerfil ? perfilUrl(autor.fotoPerfil) : noF} alt='' onError={(e) => { e.target.src = noF; }} />
+              <span>{`@${autor ? autor.nome : '...'}`}</span>
+            </Link>
 
-          {autor && id === autor.id ? <img src={opPubli} className='opPubli' onClick={() => { setDeletar(true) }} /> : null}
+            {meu && !deletar ? (
+              <button type='button' className='postCard__iconBtn' aria-label={Uword.dell} title={Uword.dell} onClick={() => setDeletar(true)}>
+                <Trash2 aria-hidden='true' />
+              </button>
+            ) : null}
 
-          {deletar ? (
-            <div className='deletePubli' onClick={(e) => { fechar_dell(e) }}>
-              <span className={`boxDellPubli ${hover ? 'hovered' : null}`} onClick={(e) => { e.stopPropagation(); dell_Publi() }}>
-                <p onMouseEnter={() => { setHover(true) }} onMouseLeave={() => { setHover(false) }}>{Uword.dell}</p>
-                <div onMouseEnter={() => { setHover(true) }} onMouseLeave={() => { setHover(false) }}><img src={lixo} /></div>
+            {meu && deletar ? (
+              <span className='postCard__confirm' role='group' aria-label={Uword.confirmar}>
+                <span>{Uword.confirmar}</span>
+                <button type='button' className='postCard__pill ghost' onClick={(e) => fechar_dell(e)}>{Uword.cancelar}</button>
+                <button type='button' className='postCard__pill danger' onClick={() => dell_Publi()}>{Uword.dell}</button>
               </span>
+            ) : null}
+          </header>
+
+          {texto ? <p className={`postCard__text ${!temLink && !temEnquete ? 'big' : ''}`}>{texto}</p> : null}
+
+          {temEnquete ? (
+            <div className='postCard__poll'>
+              <span className='postCard__pollTitle'>{enquete.titulo}</span>
+              <div className='postCard__options'>{gera_enquete()}</div>
             </div>
           ) : null}
-
-          {link && link != undefined ? <Link to={`/Ler/?id=${encodeURIComponent(JSON.stringify(link.id))}`}>
-            <div className='imgLinkBox'>
-
-              {semIMG ? <div className="noIMAGE" >
-                {link.nome}
-              </div> : <img src={link.imagem ? "https://server-ihm.onrender.com/livros/" + link.user_id + '/' + link.nome + '_' + link.id + '/' + link.imagem : ""} className='imgLink' />}
-
-            </div>
-          </Link> : null}
-
-
-          <div className='textContent'>
-            <div className='publiText' style={!link || link == undefined && !enquete || enquete == undefined ? { fontSize: '2.3em' } : null}>
-              {texto != '' ? texto : '...'}
-            </div>
-            {enquete && enquete != undefined && enquete.quest ?
-              <div className='enquetePubli'>
-                <span className='enqueteTitle'>{enquete.titulo}</span>
-                <div className='enquet'>
-                  <div className='renderEnquete'>
-                    {gera_enquete()}
-                  </div>
-                </div>
-              </div> : null}
-          </div>
-
-        </span>
-        <span className='curtiComent'>
-          <img src={theme == 'light' ? coment : comentD} onClick={() => { setAbreComent(!abreComent) }} />
-          <img src={curtido ? (theme == 'light' ? curtiT : curtiD) : (theme == 'light' ? curti : curtiTD)} className={curtido ? 'Nom' : 'Sin'} onClick={() => { CurtiPlay(); curtir(); setCurtido(!curtido) }} />
-        </span>
+        </div>
       </div>
 
-      <div className="comportComenta">
-        {abrir ? <Comentarios setCurtindo={setCurtindo} curtidas={curtidas} idLivro={props.publi.id} tipo={'publi'} cor={'#087F97'} setOpenRes={setOpenRes} openRes={openRes} /> : null}
-      </div>
-    </>
+      <footer className='postCard__actions'>
+        <button type='button' className={`postCard__action ${abreComent ? 'on' : ''}`} aria-expanded={abreComent} aria-label={Uword.comentarios} title={Uword.comentarios} onClick={() => { setAbreComent(!abreComent) }}>
+          <MessageCircle aria-hidden='true' />
+        </button>
+        <button type='button' className={`postCard__action like ${curtido ? 'on' : ''}`} aria-pressed={curtido} aria-label={Uword.curtir} title={Uword.curtir} onClick={() => { CurtiPlay(); curtir(); setCurtido(!curtido) }}>
+          <Heart aria-hidden='true' />
+        </button>
+      </footer>
+
+      {abrir ? (
+        <div className='postCard__comments'>
+          <Comentarios setCurtindo={setCurtindo} curtidas={curtidas} idLivro={props.publi.id} tipo={'publi'} cor={'#087F97'} setOpenRes={setOpenRes} openRes={openRes} />
+        </div>
+      ) : null}
+    </article>
   );
 }

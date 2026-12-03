@@ -1,0 +1,402 @@
+/*
+ * Identidade do IHM nas telas do provedor (login, cadastro, senha):
+ * fundo claro com manchas suaves em teal, cartão branco arredondado,
+ * campos e botões em pílula, fonte Inter — iguais aos do aplicativo.
+ */
+
+@font-face {
+    font-family: 'Inter Variable';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url('../fonts/inter-latin-ext-wght-normal.woff2') format('woff2-variations');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: 'Inter Variable';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url('../fonts/inter-latin-wght-normal.woff2') format('woff2-variations');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+    --ihm-brand-500: #0F8798;
+    --ihm-brand-600: #0B6E7D;
+    --ihm-brand-700: #0A5561;
+    --ihm-brand-soft: rgba(11, 110, 125, 0.10);
+    --ihm-text: #10262B;
+    --ihm-muted: #5E767C;
+    --ihm-line: #DCE6E8;
+    --ihm-surface-2: #F3F7F8;
+    --ihm-danger: #D64545;
+
+    --pf-v5-global--FontFamily--text: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --pf-v5-global--FontFamily--heading: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --pf-v5-global--primary-color--100: var(--ihm-brand-600);
+    --pf-v5-global--primary-color--200: var(--ihm-brand-700);
+    --pf-v5-global--link--Color: var(--ihm-brand-600);
+    --pf-v5-global--link--Color--hover: var(--ihm-brand-700);
+    --pf-v5-global--Color--100: var(--ihm-text);
+    --pf-v5-global--Color--200: var(--ihm-muted);
+    --pf-v5-global--danger-color--100: var(--ihm-danger);
+    --keycloak-card-top-color: transparent;
+}
+
+/* ---------- Fundo ---------- */
+
+.login-pf body,
+body#keycloak-bg {
+    min-height: 100dvh;
+    background:
+        radial-gradient(48rem 30rem at 12% 8%, rgba(11, 110, 125, 0.16), transparent 70%),
+        radial-gradient(40rem 28rem at 92% 96%, rgba(11, 110, 125, 0.14), transparent 70%),
+        linear-gradient(160deg, #F4F8F9 0%, #EAF1F3 100%);
+    background-attachment: fixed;
+    color: var(--ihm-text);
+    font-family: var(--pf-v5-global--FontFamily--text);
+    overscroll-behavior: none;
+}
+
+.pf-v5-c-login {
+    min-height: 100dvh;
+    background: transparent;
+    padding: 24px 16px;
+    box-sizing: border-box;
+}
+
+.pf-v5-c-login__container {
+    grid-template-columns: minmax(0, 27rem);
+    row-gap: 18px;
+    justify-content: center;
+    animation: ihm-rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes ihm-rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pf-v5-c-login__container { animation: none; }
+}
+
+/* ---------- Marca ---------- */
+
+#kc-header {
+    padding: 0;
+    margin: 0;
+}
+
+#kc-header-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    color: var(--ihm-brand-700);
+    font-size: 0;
+    letter-spacing: 0;
+}
+
+#kc-header-wrapper::before {
+    content: '';
+    width: 64px;
+    height: 72px;
+    background: url('../img/logo.png') no-repeat center / contain;
+    filter: drop-shadow(0 6px 14px rgba(11, 110, 125, 0.22));
+}
+
+#kc-header-wrapper .ihm-brand,
+#kc-header-wrapper {
+    text-transform: uppercase;
+}
+
+#kc-header-wrapper .ihm-brand {
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0.32em;
+    text-indent: 0.32em;
+    color: var(--ihm-brand-700);
+}
+
+/* ---------- Cartão ---------- */
+
+.pf-v5-c-login__main {
+    border-radius: 24px;
+    background: #FFFFFF;
+    border: 1px solid var(--ihm-line);
+    box-shadow: 0 2px 6px rgba(16, 38, 43, 0.05), 0 24px 60px rgba(16, 38, 43, 0.12);
+    overflow: hidden;
+}
+
+.pf-v5-c-login__main-header {
+    border-top: none;
+    padding: 32px 32px 4px;
+    row-gap: 12px;
+    align-items: center;
+}
+
+.pf-v5-c-login__main-body {
+    padding: 16px 32px 8px;
+}
+
+.pf-v5-c-login__main-footer {
+    padding: 0 32px 28px;
+}
+
+#kc-page-title {
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ihm-text);
+}
+
+/* Seletor de idioma: pílula discreta */
+.pf-v5-c-login__main-header-utilities .pf-v5-c-form-control {
+    --pf-v5-c-form-control--BorderRadius: 999px;
+    border-radius: 999px;
+    background: var(--ihm-surface-2);
+    font-size: 0.82rem;
+}
+
+.pf-v5-c-login__main-header-utilities .pf-v5-c-form-control::before,
+.pf-v5-c-login__main-header-utilities .pf-v5-c-form-control::after {
+    border: none;
+    border-radius: 999px;
+}
+
+/* ---------- Campos ---------- */
+
+.pf-v5-c-form__label-text {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ihm-text);
+}
+
+.pf-v5-c-form__label-required {
+    color: var(--ihm-danger);
+}
+
+.pf-v5-c-form-control {
+    --pf-v5-c-form-control--BorderRadius: 12px;
+    --pf-v5-c-form-control--before--BorderColor: var(--ihm-line);
+    --pf-v5-c-form-control--after--BorderColor: transparent;
+    --pf-v5-c-form-control--hover--after--BorderColor: transparent;
+    --pf-v5-c-form-control--focus--after--BorderColor: transparent;
+    border-radius: 12px;
+    background-color: var(--ihm-surface-2);
+    transition: box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.pf-v5-c-form-control::before {
+    border-radius: 12px;
+    border-color: var(--ihm-line);
+}
+
+.pf-v5-c-form-control::after {
+    border: none;
+}
+
+.pf-v5-c-form-control > input,
+.pf-v5-c-form-control > select {
+    min-height: 46px;
+    padding-inline: 14px;
+    font-size: 0.95rem;
+    color: var(--ihm-text);
+}
+
+.pf-v5-c-form-control:focus-within {
+    background-color: #FFFFFF;
+    box-shadow: 0 0 0 3px var(--ihm-brand-soft);
+}
+
+.pf-v5-c-form-control:focus-within::before {
+    border-color: var(--ihm-brand-600);
+}
+
+.pf-v5-c-form-control > input:focus,
+.pf-v5-c-form-control > select:focus {
+    outline: none;
+}
+
+.pf-v5-c-form-control.pf-m-error {
+    background-color: #FFF6F6;
+}
+
+.pf-v5-c-form-control.pf-m-error::before {
+    border-color: var(--ihm-danger);
+}
+
+/* Campo de senha + botão de mostrar formam um grupo arredondado */
+.pf-v5-c-input-group {
+    border-radius: 12px;
+}
+
+.pf-v5-c-input-group__item .pf-v5-c-form-control {
+    border-radius: 12px 0 0 12px;
+}
+
+.pf-v5-c-input-group__item .pf-v5-c-form-control::before {
+    border-radius: 12px 0 0 12px;
+}
+
+.pf-v5-c-input-group__item .pf-v5-c-button.pf-m-control {
+    min-width: 48px;
+    height: 100%;
+    border-radius: 0 12px 12px 0;
+    background: var(--ihm-surface-2);
+    color: var(--ihm-muted);
+}
+
+.pf-v5-c-input-group__item .pf-v5-c-button.pf-m-control::after {
+    border-color: var(--ihm-line);
+    border-radius: 0 12px 12px 0;
+}
+
+.pf-v5-c-input-group__item .pf-v5-c-button.pf-m-control:hover {
+    color: var(--ihm-brand-600);
+}
+
+.pf-v5-c-helper-text__item-text,
+.kc-feedback-text {
+    font-size: 0.82rem;
+}
+
+/* ---------- Botões ---------- */
+
+.pf-v5-c-button {
+    --pf-v5-c-button--BorderRadius: 999px;
+    border-radius: 999px;
+    font-weight: 600;
+    transition: background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.pf-v5-c-button.pf-m-primary {
+    --pf-v5-c-button--m-primary--BackgroundColor: var(--ihm-brand-600);
+    --pf-v5-c-button--m-primary--hover--BackgroundColor: var(--ihm-brand-700);
+    --pf-v5-c-button--m-primary--focus--BackgroundColor: var(--ihm-brand-700);
+    --pf-v5-c-button--m-primary--active--BackgroundColor: var(--ihm-brand-700);
+    min-height: 48px;
+    background: linear-gradient(135deg, var(--ihm-brand-500), var(--ihm-brand-600));
+    box-shadow: 0 8px 20px rgba(11, 110, 125, 0.25);
+    font-size: 0.98rem;
+}
+
+.pf-v5-c-button.pf-m-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 26px rgba(11, 110, 125, 0.3);
+}
+
+.pf-v5-c-button.pf-m-primary:active {
+    transform: translateY(0);
+}
+
+.pf-v5-c-button.pf-m-secondary {
+    --pf-v5-c-button--m-secondary--Color: var(--ihm-brand-600);
+    --pf-v5-c-button--m-secondary--after--BorderColor: var(--ihm-line);
+    --pf-v5-c-button--m-secondary--hover--after--BorderColor: var(--ihm-brand-600);
+    min-height: 46px;
+}
+
+.pf-v5-c-button:focus-visible,
+a:focus-visible {
+    outline: 2px solid var(--ihm-brand-600);
+    outline-offset: 2px;
+}
+
+/* Lembrar-me e links */
+.pf-v5-c-check__input {
+    accent-color: var(--ihm-brand-600);
+    width: 16px;
+    height: 16px;
+}
+
+.pf-v5-c-check__label {
+    font-size: 0.88rem;
+    color: var(--ihm-muted);
+}
+
+a {
+    color: var(--ihm-brand-600);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+a:hover {
+    color: var(--ihm-brand-700);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* "Ainda não tem conta? Criar conta" */
+.pf-v5-c-login__main-footer-band {
+    border-top: 1px solid var(--ihm-line);
+    padding-top: 18px;
+    color: var(--ihm-muted);
+    font-size: 0.92rem;
+}
+
+#kc-registration,
+#kc-info-wrapper {
+    text-align: center;
+}
+
+/* Alertas */
+.pf-v5-c-alert {
+    border-radius: 14px;
+}
+
+/* ---------- Celular: o cartão ocupa a tela, sem sombra pesada ---------- */
+
+@media (max-width: 600px) {
+    .pf-v5-c-login {
+        padding: 20px 12px;
+    }
+
+    .pf-v5-c-login__main {
+        border-radius: 20px;
+    }
+
+    .pf-v5-c-login__main-header {
+        padding: 24px 20px 0;
+    }
+
+    .pf-v5-c-login__main-body {
+        padding: 14px 20px 6px;
+    }
+
+    .pf-v5-c-login__main-footer {
+        padding: 0 20px 22px;
+    }
+
+    #kc-page-title {
+        font-size: 1.25rem;
+    }
+}
+
+/* Fundo também no <html>, para cobrir páginas longas (cadastro) e o "arrastar" do celular */
+html.login-pf {
+    min-height: 100%;
+    background: linear-gradient(160deg, #F4F8F9 0%, #EAF1F3 100%);
+    overscroll-behavior: none;
+}
+
+.login-pf body,
+body#keycloak-bg {
+    background-attachment: scroll;
+}
+
+/* Seletor de idioma: espaço para a seta */
+.pf-v5-c-login__main-header-utilities .pf-v5-c-form-control > select {
+    min-height: 36px;
+    padding-inline: 14px 34px;
+    font-size: 0.82rem;
+}
+
+.pf-v5-c-login__main-header-utilities .pf-v5-c-form-control__utilities {
+    pointer-events: none;
+    padding-inline-end: 12px;
+}

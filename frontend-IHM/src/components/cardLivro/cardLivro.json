@@ -1,14 +1,26 @@
 {
     "en": {
-        "edit": "edit",
-        "visu": "View in reading mode"
+        "edit": "Edit",
+        "visu": "Open",
+        "ler": "Read",
+        "visus": "views",
+        "curtidas": "likes",
+        "favoritos": "favorites"
     },
     "pt": {
-        "edit": "editar",
-        "visu": "Visualizar em Modo Leitura"
+        "edit": "Editar",
+        "visu": "Abrir",
+        "ler": "Ler",
+        "visus": "visualizações",
+        "curtidas": "curtidas",
+        "favoritos": "favoritos"
     },
     "es": {
-        "edit": "editar",
-        "visu": "Ver en modo lectura"
+        "edit": "Editar",
+        "visu": "Abrir",
+        "ler": "Leer",
+        "visus": "vistas",
+        "curtidas": "me gusta",
+        "favoritos": "favoritos"
     }
 }

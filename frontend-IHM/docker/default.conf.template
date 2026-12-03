@@ -1,0 +1,97 @@
+# Porta de entrada única: o app, a API, o chat e o login (Keycloak) respondem na mesma origem.
+# Assim o navegador usa sempre o endereço pelo qual abriu o site (localhost, IP da rede,
+# nome do host...) e o app funciona em outros aparelhos sem configuração extra.
+
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+
+server {
+    listen 80;
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    server_tokens off;
+    client_max_body_size 8m;
+
+    # Resolve os nomes dos serviços em tempo de execução (o nginx sobe mesmo se eles ainda não existirem)
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    set $backend ${BACKEND_UPSTREAM};
+    set $keycloak ${KEYCLOAK_UPSTREAM};
+
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ws://$http_host wss://$http_host; frame-src 'none'; frame-ancestors 'none'; font-src 'self' data:; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" always;
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+
+    # ---------------------------------------------------------------- API e imagens enviadas
+    location /api/ {
+        add_header X-Content-Type-Options "nosniff" always;
+        proxy_pass $backend;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location /uploads/ {
+        add_header X-Content-Type-Options "nosniff" always;
+        proxy_pass $backend;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+    }
+
+    # ---------------------------------------------------------------- chat (WebSocket)
+    location = /ws {
+        add_header X-Content-Type-Options "nosniff" always;
+        proxy_pass $backend;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_read_timeout 1h;
+        # O token vai na query string: não registrar no log de acesso
+        access_log off;
+    }
+
+    # ---------------------------------------------------------------- login (Keycloak)
+    # Só as rotas públicas do realm; o console de administração continua na porta própria do Keycloak.
+    location ~ ^/(realms|resources)/ {
+        add_header X-Content-Type-Options "nosniff" always;
+        proxy_pass $keycloak;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Host $http_host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_buffer_size 128k;
+        proxy_buffers 4 256k;
+        proxy_busy_buffers_size 256k;
+    }
+
+    # ---------------------------------------------------------------- app (SPA)
+    # Arquivos com hash no nome: cache longo
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        try_files $uri =404;
+    }
+
+    # Qualquer outra rota cai no index.html (sem cache)
+    location / {
+        add_header Cache-Control "no-cache" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "DENY" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ws://$http_host wss://$http_host; frame-src 'none'; frame-ancestors 'none'; font-src 'self' data:; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" always;
+        try_files $uri $uri/ /index.html;
+    }
+}

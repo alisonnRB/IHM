@@ -1,14 +1,17 @@
 {
     "en": {
-        "op1": "book",
-        "op2": "publi"
+        "abrir": "Create",
+        "op1": "New book",
+        "op2": "New post"
     },
     "pt": {
-        "op1": "livro",
-        "op2": "publi"
+        "abrir": "Criar",
+        "op1": "Novo livro",
+        "op2": "Nova publicação"
     },
     "es": {
-        "op1": "libro",
-        "op2": "publi"
+        "abrir": "Crear",
+        "op1": "Nuevo libro",
+        "op2": "Nueva publicación"
     }
 }

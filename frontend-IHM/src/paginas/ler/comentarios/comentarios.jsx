@@ -6,17 +6,18 @@ import Card from '../../../components/cardComent/cardComent.jsx';
 
 import api from '../../../backend/controler/api_comenta';
 import apiBusca from '../../../backend/controler/api_comentarios';
-import enviar from '../../../imgs/enviar.png';
+import { SendHorizontal } from 'lucide-react';
 
 import words from './comentarios.json';
 
 import audioSrc from '../../../sounds/comentario.mp3';
+import { tocar } from '../../../utils/som';
 
 export default function Comentarios(props) {
-    const [audio] = useState(new Audio(audioSrc));
+    const [audio] = useState(() => new Audio(audioSrc));
 
     const ComentPlay = () => {
-        audio.play();
+        tocar(audio);
     };
 
     const [comentarios, setComentarios] = useState(0);
@@ -32,7 +33,10 @@ export default function Comentarios(props) {
     const [cor, setCor] = useState('');
 
 
-    const [openRes, setOpenRes] = useState('fechado');
+    // Resposta aberta: controlada pelo pai quando ele fornece o estado (evita sincronização em loop)
+    const [openResLocal, setOpenResLocal] = useState('fechado');
+    const openRes = props.setOpenRes ? props.openRes : openResLocal;
+    const setOpenRes = props.setOpenRes || setOpenResLocal;
     const [curtindo, setCurtindo] = useState(false);
 
     const [Uword, setUword] = useState("en");
@@ -50,13 +54,6 @@ export default function Comentarios(props) {
         setUword(word);
     }
 
-    useEffect(() => {
-        props.setOpenRes(openRes);
-    }, [openRes]);
-
-    useEffect(() => {
-        setOpenRes(props.openRes);
-    }, [props.openRes]);
 
     useEffect(() => {
         setCor(props.cor);
@@ -101,7 +98,7 @@ export default function Comentarios(props) {
 
         for (let i = 0; i < quant; i++) {
             if (comentarios[i].resposta == 0) {
-                let a = <span className="comentaP"><Card
+                let a = <span className="comentaP" key={`c-${i}`}><Card
                     rest={rest}
                     setConversa={setConversa}
                     idConv={comentarios[i].id}
@@ -127,7 +124,7 @@ export default function Comentarios(props) {
 
                 for (let b = 0; b < quant; b++) {
                     if (comentarios[b].resposta && comentarios[b].id_resposta == comentarios[i].id && comentarios[b].id_resposta == comentarios[b].conversa) {
-                        let a = <span className={`replyBOX ${verMais === comentarios[i].id ? 'aparece' : null}`}>
+                        let a = <span key={`r-${i}-${b}`} className={`replyBOX ${verMais === comentarios[i].id ? 'aparece' : null}`}>
                             <Card
                                 rest={rest}
                                 setConversa={setConversa}
@@ -154,7 +151,7 @@ export default function Comentarios(props) {
                     }
                     for (let c = 0; c < quant; c++) {
                         if (comentarios[c].resposta && comentarios[c].id_resposta == comentarios[b].id && comentarios[c].id_resposta != comentarios[c].conversa && comentarios[c].conversa == comentarios[i].id) {
-                            let a = <span className={`replyBOX ${verMais === comentarios[i].id ? 'aparece' : null}`}>
+                            let a = <span key={`r-${i}-${b}-${c}`} className={`replyBOX ${verMais === comentarios[i].id ? 'aparece' : null}`}>
                                 <Card
                                     rest={rest}
                                     setConversa={setConversa}
@@ -183,7 +180,7 @@ export default function Comentarios(props) {
 
         }
 
-        let a = <span className="interval"></span>;
+        let a = <span className="interval" key="interval"></span>;
         list.push(a);
 
         return list;
@@ -199,8 +196,10 @@ export default function Comentarios(props) {
     return (
         <div id="boxComent">
             <form className="campoComent" onSubmit={(event) => { Comentar(event); }}>
-                <input type="text" value={coment} onChange={(event) => { setComent(event.target.value); setTexto(event.target.value) }} placeholder={Uword.place} />
-                <img id="enviaCom" src={enviar} onClick={(event) => { Comentar(event) }} />
+                <input type="text" aria-label={Uword.place} value={coment} onChange={(event) => { setComent(event.target.value); setTexto(event.target.value) }} placeholder={Uword.place} />
+                <button type="submit" id="enviaCom" aria-label={Uword.enviar || 'Enviar'} title={Uword.enviar || 'Enviar'} disabled={!coment.trim()}>
+                    <SendHorizontal aria-hidden="true" />
+                </button>
             </form>
 
             <div className="comentarios">
