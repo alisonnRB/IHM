@@ -41,6 +41,6 @@ services:
         value: "true"
       - key: SEED_DEMO_DATA
         value: "false"
-      # Domínio do frontend na Vercel (ex.: https://ihm.vercel.app), liberado para API e chat
+      # Domínio do frontend na Vercel, liberado para API e chat
       - key: CORS_ALLOWED_ORIGINS
-        sync: false
+        value: https://ihm-teal.vercel.app
