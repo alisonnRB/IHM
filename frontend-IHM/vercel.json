@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
+  "outputDirectory": "build",
   "rewrites": [
     { "source": "/api/:path*", "destination": "https://ihm-api.onrender.com/api/:path*" },
     { "source": "/uploads/:path*", "destination": "https://ihm-api.onrender.com/uploads/:path*" },
