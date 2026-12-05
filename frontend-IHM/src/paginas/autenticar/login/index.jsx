@@ -83,8 +83,9 @@ export default function Login({ cadastro = false }) {
       {!cadastro ? (
         <div className="authForm__info">
           <Sparkles aria-hidden="true" />
-          <span>
-            {Uword.demoInfo} <strong>{DEMO.email}</strong> / <strong>{DEMO.senha}</strong>
+          <span className="authForm__demo">
+            {Uword.demoInfo}<br />
+            <strong>{DEMO.email}</strong> · <strong>{DEMO.senha}</strong>
           </span>
         </div>
       ) : null}
