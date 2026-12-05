@@ -59,6 +59,15 @@
     text-align: left;
 }
 
+.authForm__info .authForm__demo {
+    display: block;
+}
+
+.authForm__info .authForm__demo strong {
+    display: inline;
+    font-weight: 700;
+}
+
 .authForm__info svg {
     flex: 0 0 auto;
     width: 18px;
