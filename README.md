@@ -1,6 +1,40 @@
-# IHM — Leia, Escreva, Interaja
+<div align="center">
 
-Rede social de leitura e escrita: livros com capítulos, feed com enquetes, comentários, curtidas, seguidores e chat em tempo real. Este repositório reúne o frontend, o backend e a configuração de login.
+# 📚 IHM — Leia, Escreva, Interaja
+
+**Rede social para quem escreve e lê histórias: publique livros capítulo a capítulo, interaja com leitores no feed e converse em tempo real.**
+
+![React](https://img.shields.io/badge/React_18-20232A?style=flat-square&logo=react&logoColor=61DAFB)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white)
+![PHP](https://img.shields.io/badge/PHP_8.2-777BB4?style=flat-square&logo=php&logoColor=white)
+![WebSocket](https://img.shields.io/badge/WebSocket_(Ratchet)-010101?style=flat-square&logo=socketdotio&logoColor=white)
+![Keycloak](https://img.shields.io/badge/Keycloak_26-4D4D4D?style=flat-square&logo=keycloak&logoColor=white)
+![OpenID](https://img.shields.io/badge/OpenID_Connect_+_PKCE-F78C40?style=flat-square&logo=openid&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL_8.4-4479A1?style=flat-square&logo=mysql&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL_17-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker_Compose-2496ED?style=flat-square&logo=docker&logoColor=white)
+
+</div>
+
+---
+
+## 🎯 Propósito
+
+Muitos escritores iniciantes publicam suas histórias em capítulos, mas espalham o trabalho entre blogs, documentos compartilhados e redes sociais que não foram feitas para leitura longa. O **IHM** junta tudo num só lugar: o autor escreve num editor de texto rico, publica capítulo a capítulo e acompanha a reação dos leitores; o leitor descobre livros por gênero, favorita, comenta, segue autores e conversa com eles.
+
+O projeto cobre o ciclo completo de uma aplicação real: interface, API, tempo real, autenticação federada, banco de dados versionado e infraestrutura reproduzível com um único comando.
+
+## 💡 Destaques técnicos
+
+- **Autenticação moderna com OpenID Connect**: login via **Keycloak** com *Authorization Code + PKCE (S256)*; a API atua como *resource server* e valida cada token (assinatura RS256 via JWKS, `iss`, `aud`, `azp` e expiração). Inclui **login com Google**, logout único (SSO) e exclusão de conta que exige login recente (`auth_time`).
+- **Back-end PHP sem framework, com arquitetura própria**: front controller, roteador, **contêiner de injeção de dependências por autowiring**, camadas Controller → Service → Repository e todo o SQL com *prepared statements*.
+- **Chat em tempo real** com WebSocket (Ratchet), que reutiliza os mesmos Services da API, valida o token na conexão e reconecta antes de ele expirar.
+- **Migrations versionadas em código** com `up()`/`down()`, status e rollback, aplicadas automaticamente na subida do container.
+- **Seeder de demonstração** que popula a rede com 12 usuários, 13 livros, enquetes, comentários, curtidas e conversas, para o app já abrir "vivo".
+- **Segurança**: CSP no nginx, sanitização do conteúdo dos capítulos com DOMPurify, verificação de origem no WebSocket, uploads guardados fora do docroot e bloqueio contra força bruta no Keycloak.
+- **Gateway único**: o nginx do front-end entrega o app e encaminha API, uploads, WebSocket e login, então o app funciona no celular da mesma rede sem configurar nada.
+- **Interface em três idiomas** (português, inglês e espanhol), tema claro/escuro e **scroll infinito** nas listas.
+- **Ambiente completo com Docker Compose**: cinco serviços (front-end, back-end, Keycloak, MySQL e PostgreSQL) sobem com um comando, com sobreposição para desenvolvimento com hot reload.
 
 ## Sumário
 
@@ -20,6 +54,7 @@ Rede social de leitura e escrita: livros com capítulos, feed com enquetes, come
 - [Problemas comuns](#problemas-comuns)
 - [Produção](#produção)
 - [Contribuição](#contribuição)
+- [Autor](#autor)
 
 ## Funcionalidades
 
@@ -55,8 +90,8 @@ navegador ──► frontend (nginx :3000)
 **Requisitos:** Docker com o plugin Compose (o modo de desenvolvimento usa `!reset`, que exige Compose 2.24 ou mais novo) e as portas 3000, 8080, 8081 e 3306 livres.
 
 ```bash
-git clone https://github.com/alisonnRB/Server-IHM.git
-cd Server-IHM
+git clone https://github.com/alisonnRB/IHM.git
+cd IHM
 cp .env.example .env        # os valores de exemplo funcionam em desenvolvimento local
 docker compose up -d --build
 ```
@@ -138,7 +173,7 @@ Fora de HTTPS o navegador do celular não oferece `crypto.subtle`; o app inclui 
 ## Estrutura do projeto
 
 ```
-Server-IHM/
+IHM/
 ├── backend-IHM/            API REST + chat (PHP 8.2)
 ├── frontend-IHM/           SPA React (Vite)
 ├── keycloak/
@@ -375,3 +410,11 @@ Depois confira manualmente: login, criar livro, publicar no feed e trocar mensag
 2. Faça as mudanças e as verificações acima.
 3. Faça commit sem incluir `.env` ou outros segredos.
 4. Envie a branch e abra um pull request.
+
+## Autor
+
+Desenvolvido por **Álison De Rozado Batista**.
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/alisonrbatista/)
+[![Portfólio](https://img.shields.io/badge/Portf%C3%B3lio-111111?style=flat-square&logo=vercel&logoColor=white)](https://new-portifolio-iota.vercel.app)
+[![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/alisonnRB)
