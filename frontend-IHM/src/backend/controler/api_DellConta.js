@@ -1,6 +1,6 @@
 import { del } from '../http';
 
 export default {
-  // Exige login recente (auth_time): se necessário, a tela de opções pede para entrar de novo
-  enviar: () => del('users/me'),
+  // A exclusão exige a senha atual, conferida pela API
+  enviar: (senha) => del('users/me', { body: { senha } }),
 };

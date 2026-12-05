@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Database;
 
-use App\Auth\KeycloakAdmin;
 use App\Core\Database;
 use App\Repositories\BookRepository;
 use App\Repositories\UserRepository;
@@ -15,6 +14,7 @@ use App\Services\CommentService;
 use App\Services\FavoriteService;
 use App\Services\FollowService;
 use App\Services\LikeService;
+use App\Services\LocalAuthService;
 use App\Services\PollService;
 use App\Services\PostService;
 use App\Storage\ImageStorage;
@@ -37,7 +37,7 @@ final class DemoSeeder
 
     public function __construct(
         private readonly Database $database,
-        private readonly KeycloakAdmin $keycloak,
+        private readonly LocalAuthService $auth,
         private readonly UserRepository $userRepository,
         private readonly BookRepository $bookRepository,
         private readonly ImageStorage $images,
@@ -119,8 +119,8 @@ final class DemoSeeder
         $i = 0;
         foreach ($users as $username => [$nome, $sobrenome, $foto, $generos]) {
             $email = "{$username}@" . self::EMAIL_DOMAIN;
-            $sub = $this->keycloak->createUser($username, $email, $nome, $sobrenome, $password);
-            $id = $this->userRepository->provision($sub, $email, "{$nome} {$sobrenome}");
+            $sub = $this->auth->createAccount($email, $password, "{$nome} {$sobrenome}");
+            $id = $this->userRepository->idBySub($sub) ?? throw new \RuntimeException("Usuário não criado: {$email}");
 
             $this->userRepository->updatePhoto($id, $this->images->import(ImageStorage::PERFIL, "{$avatars}/{$foto}"));
             $this->userRepository->updateGenres($id, $generos);

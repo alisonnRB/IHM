@@ -61,12 +61,20 @@ final class Database
             Config::require('DB_NAME')
         );
 
-        $pdo = new PDO($dsn, Config::require('DB_USER'), Config::require('DB_PASSWORD'), [
+        $options = [
             PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES   => false,
             PDO::ATTR_STRINGIFY_FETCHES  => false,
-        ]);
+        ];
+        // Banco gerenciado que exige TLS (ex.: TiDB Cloud): arquivo de certificados das CAs
+        $ca = Config::get('DB_SSL_CA');
+        if ($ca !== null) {
+            $options[PDO::MYSQL_ATTR_SSL_CA] = $ca;
+            $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
+        }
+
+        $pdo = new PDO($dsn, Config::require('DB_USER'), Config::require('DB_PASSWORD'), $options);
 
         // NOW()/CURRENT_TIMESTAMP do MySQL no mesmo fuso da aplicação
         $pdo->prepare('SET time_zone = ?')->execute([(new \DateTimeImmutable('now'))->format('P')]);

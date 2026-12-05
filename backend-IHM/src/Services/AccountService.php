@@ -17,17 +17,12 @@ use App\Repositories\PostRepository;
 use App\Repositories\UserRepository;
 use App\Storage\ChapterStorage;
 use App\Storage\ImageStorage;
-use App\Auth\KeycloakAdmin;
-
 /**
  * Exclusão completa de uma conta: dados em transação, contadores de terceiros
  * recalculados e arquivos removidos somente após o commit.
  */
 final class AccountService
 {
-    /** Segundos desde o último login para permitir excluir a conta. */
-    private const REAUTH_MAX_AGE = 600;
-
     public function __construct(
         private readonly Database $database,
         private readonly AccountRepository $accounts,
@@ -41,26 +36,20 @@ final class AccountService
         private readonly FollowRepository $follows,
         private readonly ChapterStorage $chapters,
         private readonly ImageStorage $images,
-        private readonly KeycloakAdmin $keycloak,
+        private readonly LocalAuthService $auth,
     ) {
     }
 
     /**
-     * Exclui a conta no provedor OIDC e todos os dados locais.
-     * Exige autenticação recente (claim auth_time): o frontend refaz o login com max_age=0.
-     *
-     * @param array<string, mixed> $claims
+     * Exclui a credencial de login e todos os dados locais.
+     * Exige a senha atual (confirmação de identidade no momento da exclusão).
      */
-    public function delete(int $userId, array $claims): void
+    public function delete(int $userId, string $senha): void
     {
-        $authTime = (int) ($claims['auth_time'] ?? 0);
-        if ($authTime < time() - self::REAUTH_MAX_AGE) {
-            throw HttpException::forbidden('reauth_required');
-        }
-
         $conta = $this->users->findAccount($userId) ?? throw HttpException::unauthorized();
-        // Primeiro no provedor: se falhar, nada é apagado e o usuário pode tentar de novo
-        $this->keycloak->deleteUser((string) $conta['oidc_sub']);
+        $this->auth->confirmPassword((string) $conta['oidc_sub'], $senha);
+
+        $this->auth->deleteCredentials((string) $conta['oidc_sub']);
         $this->deleteLocalData($userId, (string) $conta['oidc_sub'], $conta['fotoPerfil']);
     }
 

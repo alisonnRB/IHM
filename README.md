@@ -397,6 +397,21 @@ docker compose exec backend php bin/migrate.php status    # migrations aplicadas
 
 Depois confira manualmente: login, criar livro, publicar no feed e trocar mensagens.
 
+## Branch `deploy` (demonstração online)
+
+A demonstração pública roda nesta branch, em hospedagem gratuita:
+
+- **Frontend:** Vercel (`frontend-IHM/vercel.json` encaminha `/api` e `/uploads` para a API).
+- **API + chat:** Render (`render.yaml`, Docker). O chat conecta direto em `wss://ihm-api.onrender.com/ws`.
+- **Banco:** TiDB Cloud (compatível com MySQL, TLS via `DB_SSL_CA`).
+
+Diferenças em relação à `main`:
+
+- **Login.** O Keycloak (que precisa de ~1 GB de RAM) dá lugar a um login por e-mail e senha na própria API. As rotas são `POST /api/auth/login` e `POST /api/auth/register`. Os tokens são JWT HS256 assinados com `AUTH_SECRET`, e as senhas ficam com hash bcrypt, com limite de tentativas. Excluir a conta pede a senha atual.
+- **Reset da demonstração.** Com `DEMO_RESET_ON_BOOT=true`, cada inicialização recria o banco e os dados de demonstração. O disco do plano gratuito é temporário, então isso mantém banco e arquivos coerentes.
+- **Conta de demonstração:** `marina@demo.ihm` / `ihmdemo123`. A tela de login também tem o botão **Entrar com a conta de demonstração**.
+
+A `main` continua com OpenID Connect (Keycloak) e `docker compose`.
 ## Produção
 
 - Sirva tudo por **HTTPS**, com um proxy TLS na frente do serviço `frontend` (ele já encaminha API, chat e login e envia `X-Forwarded-*` ao Keycloak);

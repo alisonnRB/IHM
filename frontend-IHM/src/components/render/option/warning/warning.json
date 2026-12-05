@@ -1,7 +1,8 @@
 {
     "en": {
         "titulo": "Delete your account?",
-        "confirmar": "Your profile, books, posts and messages will be removed. To confirm, you will be asked to sign in again. This cannot be undone.",
+        "confirmar": "Your profile, books, posts and messages will be removed. Enter your password to confirm. This cannot be undone.",
+        "senha": "Password",
         "cancelar": "Cancel",
         "excluir": "Delete account",
         "excluindo": "Deleting...",
@@ -9,7 +10,8 @@
     },
     "pt": {
         "titulo": "Excluir sua conta?",
-        "confirmar": "Seu perfil, livros, publicações e mensagens serão removidos. Para confirmar, você precisará entrar novamente. Esta ação não pode ser desfeita.",
+        "confirmar": "Seu perfil, livros, publicações e mensagens serão removidos. Digite sua senha para confirmar. Esta ação não pode ser desfeita.",
+        "senha": "Senha",
         "cancelar": "Cancelar",
         "excluir": "Excluir conta",
         "excluindo": "Excluindo...",
@@ -17,7 +19,8 @@
     },
     "es": {
         "titulo": "¿Eliminar tu cuenta?",
-        "confirmar": "Se eliminarán tu perfil, libros, publicaciones y mensajes. Para confirmar, deberás iniciar sesión de nuevo. Esta acción no se puede deshacer.",
+        "confirmar": "Se eliminarán tu perfil, libros, publicaciones y mensajes. Escribe tu contraseña para confirmar. Esta acción no se puede deshacer.",
+        "senha": "Contraseña",
         "cancelar": "Cancelar",
         "excluir": "Eliminar cuenta",
         "excluindo": "Eliminando...",

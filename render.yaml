@@ -1,0 +1,46 @@
+# API + chat (WebSocket) do IHM no Render — branch "deploy" (login por senha na API, sem Keycloak).
+# O frontend fica na Vercel (frontend-IHM/vercel.json), que encaminha /api e /uploads para cá;
+# o chat conecta direto em wss://<serviço>.onrender.com/ws.
+#
+# Plano gratuito: disco temporário e o serviço dorme sem uso. Por isso DEMO_RESET_ON_BOOT
+# recria banco e dados de demonstração a cada inicialização (banco e arquivos sempre coerentes).
+services:
+  - type: web
+    name: ihm-api
+    runtime: docker
+    plan: free
+    region: virginia
+    branch: deploy
+    dockerfilePath: ./backend-IHM/Dockerfile
+    dockerContext: ./backend-IHM
+    buildFilter:
+      paths:
+        - backend-IHM/**
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        value: "80"
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: APP_TIMEZONE
+        value: America/Sao_Paulo
+      # TiDB Cloud (MySQL compatível, TLS obrigatório)
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_NAME
+        value: ihm
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_SSL_CA
+        value: /etc/ssl/certs/ca-certificates.crt
+      - key: DEMO_RESET_ON_BOOT
+        value: "true"
+      - key: SEED_DEMO_DATA
+        value: "false"
+      # Domínio do frontend na Vercel (ex.: https://ihm.vercel.app), liberado para API e chat
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false

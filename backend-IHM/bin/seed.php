@@ -6,13 +6,12 @@ declare(strict_types=1);
  * Popula a rede com usuários, livros e publicações FICTÍCIOS para testes.
  *   php bin/seed.php              cria os dados de demonstração
  *   php bin/seed.php --if-empty   não faz nada se eles já existirem
- *   php bin/seed.php --wait=120   aguarda o banco e o Keycloak (usado na inicialização)
+ *   php bin/seed.php --wait=120   aguarda o banco (usado na inicialização)
  *
- * As contas são criadas no Keycloak (login normal pelo OIDC) com a senha definida em
- * database/seeders/demo-data.php.
+ * Branch de deploy: as contas usam o login local da API (e-mail @demo.ihm) com a senha
+ * definida em database/seeders/demo-data.php.
  */
 
-use App\Auth\KeycloakAdmin;
 use App\Core\Database;
 use App\Database\DemoSeeder;
 
@@ -39,16 +38,12 @@ $log = static fn (string $msg) => fwrite(STDOUT, "[seed] {$msg}" . PHP_EOL);
 $deadline = time() + $wait;
 
 $database = $container->get(Database::class);
-$keycloak = $container->get(KeycloakAdmin::class);
 
-// Banco com as migrations aplicadas e Keycloak respondendo
+// Banco com as migrations aplicadas
 while (true) {
     try {
-        $database->reconnect()->query('SELECT 1 FROM usuarios LIMIT 1');
-        if ($keycloak->isReachable()) {
-            break;
-        }
-        $motivo = 'Keycloak indisponível';
+        $database->reconnect()->query('SELECT 1 FROM credenciais LIMIT 1');
+        break;
     } catch (PDOException $e) {
         $motivo = 'banco indisponível';
     }

@@ -77,6 +77,39 @@
     font-weight: 600;
 }
 
+.warning__form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+}
+
+.warning__senha {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 4px;
+    text-align: left;
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.warning__senha input {
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background-color: var(--surface-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 1rem;
+}
+
+.warning__senha input:focus {
+    outline: 2px solid var(--danger);
+    outline-offset: 1px;
+}
+
 .warningBts {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

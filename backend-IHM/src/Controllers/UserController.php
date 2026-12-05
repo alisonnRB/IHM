@@ -43,10 +43,10 @@ final class UserController extends Controller
         return $this->ok('Salvo com sucesso');
     }
 
-    /** DELETE /api/users/me */
+    /** DELETE /api/users/me { senha } */
     public function destroy(Request $request): JsonResponse
     {
-        $this->accounts->delete($request->userId(), $request->claims());
+        $this->accounts->delete($request->userId(), $request->text('senha', 512));
 
         return $this->ok('adeus');
     }

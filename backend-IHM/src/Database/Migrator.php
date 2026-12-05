@@ -44,6 +44,33 @@ final class Migrator
         });
     }
 
+    /**
+     * Apaga TODAS as tabelas do banco atual e aplica as migrations do zero.
+     * Usado pela demonstração pública, que volta ao estado inicial a cada inicialização.
+     *
+     * @return list<string>
+     */
+    public function fresh(?callable $log = null): array
+    {
+        $this->locked(function () use ($log): void {
+            $tabelas = $this->db()
+                ->query('SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE()')
+                ->fetchAll(PDO::FETCH_COLUMN);
+
+            $this->db()->exec('SET FOREIGN_KEY_CHECKS = 0');
+            try {
+                foreach ($tabelas as $tabela) {
+                    $log && $log("Apagando: {$tabela}");
+                    $this->db()->exec('DROP TABLE IF EXISTS `' . str_replace('`', '``', (string) $tabela) . '`');
+                }
+            } finally {
+                $this->db()->exec('SET FOREIGN_KEY_CHECKS = 1');
+            }
+        });
+
+        return $this->migrate($log);
+    }
+
     /** Desfaz os últimos $steps lotes. @return list<string> */
     public function rollback(int $steps = 1, ?callable $log = null): array
     {

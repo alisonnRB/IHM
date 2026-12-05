@@ -8,6 +8,7 @@ declare(strict_types=1);
  *   php bin/migrate.php --wait=60  idem, aguardando o MySQL ficar disponível
  *   php bin/migrate.php status     lista aplicadas / pendentes
  *   php bin/migrate.php rollback [--step=N]
+ *   php bin/migrate.php fresh      APAGA todas as tabelas e recria (demonstração pública)
  */
 
 use App\Core\Database;
@@ -27,7 +28,7 @@ foreach (array_slice($argv, 1) as $arg) {
         $wait = (int) $m[1];
     } elseif (preg_match('/^--step=(\d+)$/', $arg, $m)) {
         $steps = max(1, (int) $m[1]);
-    } elseif (in_array($arg, ['migrate', 'status', 'rollback'], true)) {
+    } elseif (in_array($arg, ['migrate', 'status', 'rollback', 'fresh'], true)) {
         $command = $arg;
     } else {
         fwrite(STDERR, "Argumento desconhecido: {$arg}\n");
@@ -59,6 +60,10 @@ switch ($command) {
         foreach ($migrator->status() as $name => $ran) {
             fwrite(STDOUT, ($ran ? '[x] ' : '[ ] ') . $name . PHP_EOL);
         }
+        break;
+    case 'fresh':
+        $done = $migrator->fresh($log);
+        fwrite(STDOUT, 'Banco recriado: ' . count($done) . " migration(s) aplicada(s).\n");
         break;
     case 'rollback':
         $done = $migrator->rollback($steps, $log);

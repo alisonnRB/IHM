@@ -3,10 +3,11 @@
 declare(strict_types=1);
 
 /*
- * Rotas da API REST. Todas exigem access token OIDC (Authorization: Bearer),
+ * Rotas da API REST. Todas exigem access token (Authorization: Bearer),
  * exceto as marcadas com auth: false.
  */
 
+use App\Controllers\AuthController;
 use App\Controllers\BookController;
 use App\Controllers\ChapterController;
 use App\Controllers\ChatController;
@@ -24,6 +25,10 @@ return static function (Router $r): void {
     $r->get('/api/health', [GenreController::class, 'index'], auth: false);
     $r->get('/api/genres', [GenreController::class, 'index'], auth: false);
     $r->post('/api/books/search', [BookController::class, 'search'], auth: false);
+
+    // Login local por e-mail e senha (branch de deploy, sem Keycloak)
+    $r->post('/api/auth/register', [AuthController::class, 'register'], auth: false);
+    $r->post('/api/auth/login', [AuthController::class, 'login'], auth: false);
 
     // Sessão / usuários
     $r->get('/api/session', [SessionController::class, 'show']);

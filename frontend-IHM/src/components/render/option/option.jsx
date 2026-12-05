@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Settings, Sun, Moon, Languages, Check, Volume2, VolumeX, KeyRound, LogOut,
+  Settings, Sun, Moon, Languages, Check, Volume2, VolumeX, LogOut,
   Trash2, ChevronRight, Palette, ShieldCheck, TriangleAlert, UserRound,
 } from 'lucide-react';
 import './option.css';
@@ -9,7 +9,7 @@ import './option.css';
 import Avatar from '../../avatar/avatar.jsx';
 import api from '../../../backend/controler/api_info';
 import { getIdioma } from '../../../backend/session';
-import { changePassword, getProfile, logout } from '../../../auth/oidc';
+import { getProfile, logout } from '../../../auth/oidc';
 import { perfilUrl } from '../../../config';
 import { definirSons, sonsAtivos } from '../../../utils/som';
 
@@ -183,15 +183,6 @@ export default function Option() {
       {/* Conta e segurança */}
       <section className='settingsCard' aria-labelledby='set-conta'>
         <h2 id='set-conta'><ShieldCheck aria-hidden='true' />{Uword.contaSeguranca}</h2>
-
-        <button type='button' className='settingsRow action' onClick={() => changePassword()}>
-          <span className='settingsRow__icon' aria-hidden='true'><KeyRound /></span>
-          <span className='settingsRow__text'>
-            <strong>{Uword.alterar}</strong>
-            <small>{Uword.alterarDesc}</small>
-          </span>
-          <ChevronRight className='settingsRow__chevron' aria-hidden='true' />
-        </button>
 
         <button type='button' className='settingsRow action' onClick={sair} disabled={saindo}>
           <span className='settingsRow__icon' aria-hidden='true'><LogOut /></span>

@@ -7,12 +7,16 @@
         "abaLogin": "Entrar",
         "abaCadastro": "Criar conta",
         "fechar": "Fechar",
+        "nome": "Nome",
+        "email": "E-mail",
+        "senha": "Senha",
+        "senhaDica": "Mínimo de 8 caracteres.",
         "entrar": "Entrar",
         "cadastrar": "Criar minha conta",
-        "google": "Continuar com Google",
-        "infoLogin": "Você será levado à página segura de login do IHM.",
-        "infoCadastro": "Crie sua conta na página segura de cadastro do IHM.",
-        "erro": "Não foi possível conectar ao serviço de login."
+        "aguarde": "Aguarde...",
+        "demo": "Entrar com a conta de demonstração",
+        "demoInfo": "Quer só conhecer? Use a conta de demonstração:",
+        "erro": "O servidor está acordando (hospedagem gratuita). Aguarde alguns segundos e tente de novo."
     },
     "en": {
         "tituloLogin": "Welcome back",
@@ -22,12 +26,16 @@
         "abaLogin": "Sign in",
         "abaCadastro": "Create account",
         "fechar": "Close",
+        "nome": "Name",
+        "email": "Email",
+        "senha": "Password",
+        "senhaDica": "At least 8 characters.",
         "entrar": "Sign in",
         "cadastrar": "Create my account",
-        "google": "Continue with Google",
-        "infoLogin": "You will be taken to the secure IHM sign-in page.",
-        "infoCadastro": "Create your account on the secure IHM sign-up page.",
-        "erro": "Could not reach the sign-in service."
+        "aguarde": "Please wait...",
+        "demo": "Sign in with the demo account",
+        "demoInfo": "Just looking around? Use the demo account:",
+        "erro": "The server is waking up (free hosting). Wait a few seconds and try again."
     },
     "es": {
         "tituloLogin": "Qué bueno verte de nuevo",
@@ -37,11 +45,15 @@
         "abaLogin": "Entrar",
         "abaCadastro": "Crear cuenta",
         "fechar": "Cerrar",
+        "nome": "Nombre",
+        "email": "Correo",
+        "senha": "Contraseña",
+        "senhaDica": "Mínimo de 8 caracteres.",
         "entrar": "Entrar",
         "cadastrar": "Crear mi cuenta",
-        "google": "Continuar con Google",
-        "infoLogin": "Serás llevado a la página segura de inicio de sesión de IHM.",
-        "infoCadastro": "Crea tu cuenta en la página segura de registro de IHM.",
-        "erro": "No fue posible conectar con el servicio de inicio de sesión."
+        "aguarde": "Espera...",
+        "demo": "Entrar con la cuenta de demostración",
+        "demoInfo": "¿Solo quieres conocerlo? Usa la cuenta de demostración:",
+        "erro": "El servidor se está despertando (hosting gratuito). Espera unos segundos e inténtalo de nuevo."
     }
 }
