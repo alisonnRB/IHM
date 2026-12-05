@@ -26,7 +26,7 @@ services:
         value: America/Sao_Paulo
       # TiDB Cloud (MySQL compatível, TLS obrigatório)
       - key: DB_HOST
-        sync: false
+        value: gateway01.us-east-1.prod.aws.tidbcloud.com
       - key: DB_PORT
         value: "4000"
       - key: DB_NAME
